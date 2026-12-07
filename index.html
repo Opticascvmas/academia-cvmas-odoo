@@ -5208,6 +5208,77 @@ init();
   // Redibuja menú y dashboard con la nueva categoría
   try { buildNav(); renderGrids(); updateStats(); } catch(e) {}
 })();
+
+// ═══════════════════════════════════════════════════════════════════════
+// 👓➕💼 OPTOMETRISTAS TAMBIÉN VEN LOS MÓDULOS DE ASESORES VISUALES (dic 2026)
+// Las cuentas con rol 'optometra' ven sus módulos propios MÁS los módulos
+// que fueron hechos solo para asesores (ids 1–18 de la academia de asesores).
+// - Se copian a la academia de optometristas con id = 100 + id original
+//   (101–118) para que sus notas NO se mezclen con los módulos propios de
+//   optometristas (que también usan ids 1, 2, 3…).
+// - No se copian los que optometristas ya tienen: Sistema/Odoo (19 → opto 2),
+//   Inglés, Flexi-Cuotas, SUMÁS, Espesores y OVVO.
+// - Van en categorías propias marcadas «· Asesores», después de las de
+//   optometristas y antes de Inglés CV+.
+// - Para compartir otro módulo de asesores, agrega su id a AV_PARA_OPTO.
+// - En js/admin.js agrega los nombres a MODULE_NAMES_OPTO ("101" … "118").
+// ═══════════════════════════════════════════════════════════════════════
+(function(){
+  var OFFSET = 100;
+  var AV_PARA_OPTO = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+  var CATS_AV = {
+    fundamentos: { key:'av_fundamentos', label:'Fundamentos de Óptica · Asesores',     dashTitle:'📚 Fundamentos de Óptica · Asesores',     icon:'📚' },
+    fabricacion: { key:'av_fabricacion', label:'Fabricación y Materiales · Asesores', dashTitle:'🔬 Fabricación y Materiales · Asesores', icon:'⚙️' },
+    akkurat:     { key:'av_akkurat',     label:'Portafolio Akkurat · Asesores',       dashTitle:'✨ Portafolio Akkurat · Asesores',       icon:'✨' },
+    ventas:      { key:'av_ventas',      label:'Ventas y Productos · Asesores',       dashTitle:'💼 Ventas y Productos · Asesores',       icon:'💼' }
+  };
+
+  // 1) Copiar los módulos con id nuevo y categoría «· Asesores»
+  var nuevasCats = {};
+  AV_PARA_OPTO.forEach(function(idAsesor){
+    var orig = MODULES_ASESOR.find(function(m){ return m.id === idAsesor; });
+    if (!orig) return;
+    var info = CATS_AV[orig.category];
+    if (!info) return;
+    var c = {}; for (var k in orig) c[k] = orig[k];
+    c.id = OFFSET + idAsesor;
+    c.category = info.key;
+    c.chain = 'asesores';   // ruta propia: no depende de los módulos de optometristas
+    MODULES_OPTO.push(c);
+    if (!nuevasCats[info.key]) nuevasCats[info.key] = { label:info.label, dashTitle:info.dashTitle, ids:[] };
+    nuevasCats[info.key].ids.push(c.id);
+    CAT_ICONS[info.key] = info.icon;
+  });
+
+  // 2) Agregar las categorías a la academia de optometristas, antes de «Inglés CV+»
+  var catsO = Object.entries(CAT_INFO_OPTO);
+  Object.keys(CAT_INFO_OPTO).forEach(function(k){ delete CAT_INFO_OPTO[k]; });
+  var puestas = false;
+  catsO.forEach(function(par){
+    if (par[0] === 'ingles' && !puestas) {
+      Object.keys(nuevasCats).forEach(function(k){ CAT_INFO_OPTO[k] = nuevasCats[k]; });
+      puestas = true;
+    }
+    CAT_INFO_OPTO[par[0]] = par[1];
+  });
+  if (!puestas) Object.keys(nuevasCats).forEach(function(k){ CAT_INFO_OPTO[k] = nuevasCats[k]; });
+
+  // 3) Nombre de la categoría en el encabezado del módulo
+  var _catLabel2 = getCatLabel;
+  getCatLabel = function(cat){
+    for (var k in CATS_AV) if (CATS_AV[k].key === cat) return CATS_AV[k].label;
+    return _catLabel2(cat);
+  };
+
+  // 4) Enlaces directos desde Odoo (?modulo=anatomia, etc.) también para optometristas
+  Object.keys(ENLACES_MODULOS).forEach(function(clave){
+    var d = ENLACES_MODULOS[clave];
+    if (d.a != null && d.o == null && AV_PARA_OPTO.indexOf(d.a) !== -1) d.o = OFFSET + d.a;
+  });
+
+  // Redibuja menú y dashboard si ya estaba en pantalla la academia de optometristas
+  try { buildNav(); renderGrids(); updateStats(); } catch(e) {}
+})();
 </script>
 
 <script type="module">
