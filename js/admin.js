@@ -49,6 +49,7 @@ const MODULE_NAMES = {
   "25": "Flexi-Cuotas - Proceso de credito",
   "26": "SUMAS - Programa de Lealtad y Reactivacion",
   "28": "Ovvo Optics",
+  "29": "AR SHIELD",
   // ...agrega o corrige los que necesites
 };
 
@@ -70,6 +71,26 @@ const MODULE_NAMES_OPTO = {
   "8": "Flexi-Cuotas - Proceso de credito",
   "9": "SUMAS - Programa de Lealtad y Reactivacion",
  "11": "Ovvo Optics",
+  // Módulos de asesores que también ven los optometristas (id = 100 + id de asesores)
+ "101": "ADN CV+",
+ "102": "Anatomia ocular",
+ "103": "Defectos visuales",
+ "104": "Lectura de receta",
+ "105": "Lentes oftalmicos",
+ "106": "Procesos de fabricacion",
+ "107": "Materiales de lentes oftalmicos",
+ "108": "Tratamientos para lentes oftalmicos",
+ "109": "Lentes vision sencilla",
+ "110": "Lentes progresivos",
+ "111": "Progresivos Akkurat",
+ "112": "Ocupacionales Akkurat",
+ "113": "Antifatiga Akkurat",
+ "114": "Vision sencilla Akkurat",
+ "115": "Lentes de contacto",
+ "116": "Luminex",
+ "117": "Cierre de ventas",
+ "118": "Aros oftalmicos y ficha de marca",
+ "129": "AR SHIELD",
 };
 const TOTAL_MODULES_OPTO = Object.keys(MODULE_NAMES_OPTO).length;
 
