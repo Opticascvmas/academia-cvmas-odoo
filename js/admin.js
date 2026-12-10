@@ -50,6 +50,7 @@ const MODULE_NAMES = {
   "26": "SUMAS - Programa de Lealtad y Reactivacion",
   "28": "Ovvo Optics",
   "29": "AR SHIELD",
+  "30": "LUMIZERA",
   // ...agrega o corrige los que necesites
 };
 
@@ -91,6 +92,7 @@ const MODULE_NAMES_OPTO = {
  "117": "Cierre de ventas",
  "118": "Aros oftalmicos y ficha de marca",
  "129": "AR SHIELD",
+ "130": "LUMIZERA",
 };
 const TOTAL_MODULES_OPTO = Object.keys(MODULE_NAMES_OPTO).length;
 
