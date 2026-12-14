@@ -1562,7 +1562,7 @@ function renderMatriz(d) {
     <div id="cvxMxSim">${cvxMatrizSim(d)}</div>
     <div id="cvxMxBajas">${cvxMatrizBajas(d)}</div>
     <div class="cvp-card">
-      <div class="cvx-card-head"><h3>${cvxIco('matriz')} Tabla general: usuarios y módulos</h3><span class="cvp-muted">Desliza la tabla: el nombre y los módulos quedan fijos.</span></div>
+      <div class="cvx-card-head"><h3>${cvxIco('matriz')} Tabla general: usuarios y módulos</h3><span class="cvx-sino-acc"><span class="cvp-muted">Desliza la tabla: el nombre y los módulos quedan fijos.</span><button class="cvp-btn gold" type="button" onclick="cvxExportTablaGeneral(this)" title="Descarga en Excel exactamente lo que muestra esta tabla (con los filtros aplicados), protegido contra edición">⬇ Descargar esta tabla en Excel</button></span></div>
       <div class="cvx-mx-wrap" id="cvxMxTabla">${cvxMatrizTabla(d)}</div>
       <div class="cvx-heatlegend"><span class="ok">80–100</span><span class="warn">60–79</span><span class="danger">&lt; 60</span><span style="background:#f2f5f7;color:#a3a6a2">· sin realizar</span></div>
     </div>`;
@@ -3073,6 +3073,403 @@ window.cvpExportXLSX = async function () {
   a.download = `academia-cvplus-${vistas.length > 1 ? "asesores-y-optometristas" : "optometristas"}-${new Date().toISOString().slice(0, 10)}.xlsx`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+
+/* ---------- EXCEL EJECUTIVO DE LA «TABLA GENERAL» (Notas por módulo) ----------
+   Descarga EXACTAMENTE lo que muestra la tabla general en ese momento:
+   búsqueda, módulo elegido, zonas/sucursales marcadas, orden y vista
+   (Asesores u Optometristas). Sale con Formato CV+ y PROTEGIDO: se puede ver,
+   desplazar e imprimir, pero no se puede escribir, borrar, mover ni agregar hojas.
+   Hojas: Portada · Tabla general · Por sucursal · Por módulo.
+   ✏️ Para desproteger en Excel: Revisar → Desproteger hoja (y «Proteger libro»
+   para las hojas) con la clave de abajo. Puedes cambiarla aquí. */
+const CVX_XLS_CLAVE = "CVmas-Capacitacion";
+
+// Hash corto que Excel usa para la protección del libro (estructura de hojas)
+function cvxXlsHashClave(pw) {
+  let h = 0;
+  for (let i = pw.length - 1; i >= 0; i--) { h = ((h >> 14) & 1) | ((h << 1) & 0x7fff); h ^= pw.charCodeAt(i); }
+  h = ((h >> 14) & 1) | ((h << 1) & 0x7fff); h ^= pw.length; h ^= 0xCE4B;
+  return h.toString(16).toUpperCase().padStart(4, "0");
+}
+// Bloquea la estructura del libro (no se pueden agregar, borrar, renombrar ni mostrar hojas)
+async function cvxXlsBloquearLibro(buf) {
+  try {
+    if (!window.JSZip) await cvxCargarScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+    const zip = await window.JSZip.loadAsync(buf);
+    let xml = await zip.file("xl/workbook.xml").async("string");
+    if (xml.indexOf("<workbookProtection") === -1) {
+      const tag = `<workbookProtection workbookPassword="${cvxXlsHashClave(CVX_XLS_CLAVE)}" lockStructure="1"/>`;
+      xml = /<workbookPr[^>]*\/>/.test(xml) ? xml.replace(/(<workbookPr[^>]*\/>)/, `$1${tag}`) : xml.replace(/(<bookViews)/, `${tag}$1`);
+      zip.file("xl/workbook.xml", xml);
+    }
+    return await zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
+  } catch (e) { console.warn("No se pudo bloquear la estructura del libro (las hojas sí quedan protegidas):", e); return buf; }
+}
+
+window.cvxExportTablaGeneral = async function (btn) {
+  const d = CVP._last || computeData(CVP.range);
+  const { mods, filas } = cvxMatrizFilas(d);
+  if (!filas.length) { alert("La tabla no tiene colaboradores con los filtros actuales. Cambia el filtro y vuelve a intentar."); return; }
+  const txtBtn = btn ? btn.innerHTML : "";
+  if (btn) { btn.disabled = true; btn.innerHTML = "⏳ Generando Excel…"; }
+  try {
+    if (!window.ExcelJS) await cvxCargarScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js");
+    if (!window.ExcelJS) throw new Error("ExcelJS no disponible");
+
+    /* ---------- Datos (todo sale de lo que se ve en la tabla) ---------- */
+    const X = Object.assign({}, CVX_XLS, { oroSuave: "FFFFF4D1", grisSuave: "FFF2F5F7", gris2: "FFA3A6A2", linea: "FFDFE5E7", blanco: "FFFFFFFF", cian2: "FF33BCD3" });
+    const totalMods = cvxMatrizModulos().length;
+    const vista = CVP.view === "optometras" ? "Optometristas" : "Asesores";
+    const hoy = new Date();
+    const fecha = hoy.toLocaleDateString("es-SV", { year: "numeric", month: "long", day: "numeric", timeZone: "America/El_Salvador" });
+    const hora = hoy.toLocaleTimeString("es-SV", { hour: "2-digit", minute: "2-digit", timeZone: "America/El_Salvador" });
+    const sucsVista = [...new Set(d.enriched.map(u => u.branch))];
+    const ambito = CVX_MATRIZ.sucs.length ? cvxSelTexto(CVX_MATRIZ.sucs, sucsVista) : "Todas las zonas y sucursales";
+    const modSel = CVX_MATRIZ.mod ? mods[0] : null;
+    const ordenTxt = { zona: "Agrupado por zona y sucursal", nombre: "Nombre (A-Z)", promedio: "Mejor nota", modulos: "Más módulos realizados", sucursal: "Sucursal" }[CVX_MATRIZ.orden] || "Zona y sucursal";
+    const periodo = CVP.range ? textoSeleccion().replace("Mostrando: ", "") : "Todo el histórico";
+    const busqueda = CVX_MATRIZ.q.trim();
+    const pie = `Ópticas CV+ · Academia CV+ · Notas por módulo · ${vista} · Generado el ${fecha}, ${hora}`;
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const barra = (p, n) => { const k = Math.max(0, Math.min(n, Math.round(p / 100 * n))); return "█".repeat(k) + "░".repeat(n - k); };
+    const nivel = p => p == null ? ["Sin iniciar", "gris", "grisSuave"] : p >= 90 ? ["★ Sobresaliente", "carbon", "oro"] : p >= 80 ? ["Aprobado", "ok", "okB"] : p >= 60 ? ["En desarrollo", "al", "alB"] : ["Requiere refuerzo", "cr", "crB"];
+
+    // Celdas de nota que aparecen en la tabla
+    let nCeldas = 0, suma = 0, ok = 0, al = 0, cr = 0;
+    filas.forEach(f => mods.forEach(m => { const c = f.porMod[m.key]; if (c) { nCeldas++; suma += c.lastScore; if (c.lastScore >= 80) ok++; else if (c.lastScore >= 60) al++; else cr++; } }));
+    const posibles = filas.length * mods.length, vacias = posibles - nCeldas;
+    const notaProm = nCeldas ? Math.round(suma / nCeldas) : null;
+    const conAlguno = filas.filter(f => mods.some(m => f.porMod[m.key])).length;
+    // Resumen por módulo
+    const resMod = mods.map(m => {
+      const notas = filas.map(f => f.porMod[m.key]).filter(Boolean).map(c => c.lastScore);
+      return { m, n: notas.length, cob: pct(notas.length, filas.length), prom: notas.length ? Math.round(notas.reduce((a, b) => a + b, 0) / notas.length) : null,
+        apr: notas.filter(v => v >= 80).length, ref: notas.filter(v => v < 80).length, pend: filas.length - notas.length };
+    });
+    // Resumen por sucursal (en orden de zona)
+    const porSuc = {};
+    filas.forEach(f => { (porSuc[f.u.branch] = porSuc[f.u.branch] || { zona: f.u.zona, suc: f.u.branch, filas: [] }).filas.push(f); });
+    const resumenGrupo = fs => {
+      let n = 0, s = 0, a = 0; fs.forEach(f => mods.forEach(m => { const c = f.porMod[m.key]; if (c) { n++; s += c.lastScore; if (c.lastScore >= 80) a++; } }));
+      const prom = n ? Math.round(s / n) : null;
+      const mejor = fs.filter(f => mods.some(m => f.porMod[m.key])).map(f => {
+        const ns = mods.map(m => f.porMod[m.key]).filter(Boolean).map(c => c.lastScore);
+        return { f, p: Math.round(ns.reduce((x, y) => x + y, 0) / ns.length), k: ns.length };
+      }).sort((x, y) => y.p - x.p || y.k - x.k)[0];
+      return { personas: fs.length, prom, cob: pct(n, fs.length * mods.length), apr: pct(a, n), n, mejor };
+    };
+    const sucs = Object.values(porSuc).sort((a, b) => cvxOrdenZona(a.zona) - cvxOrdenZona(b.zona) || a.zona.localeCompare(b.zona, "es") || a.suc.localeCompare(b.suc, "es"));
+    // Top 5 (por la nota del módulo elegido, o por el promedio general)
+    const notaRank = f => modSel ? (f.porMod[modSel.key] ? f.porMod[modSel.key].lastScore : null) : f.prom;
+    const top = filas.filter(f => notaRank(f) != null).sort((a, b) => notaRank(b) - notaRank(a) || b.hechos - a.hechos || cvxPorNombre(a, b)).slice(0, 5);
+
+    let logo = null; try { logo = await cvxLogoPNG(); } catch (e) { console.warn("Logo no disponible para Excel:", e); }
+
+    /* ---------- Libro y utilidades de estilo ---------- */
+    const wb = new window.ExcelJS.Workbook();
+    wb.creator = "Capacitación · Ópticas CV+"; wb.lastModifiedBy = "Academia CV+"; wb.company = "Ópticas CV+";
+    wb.created = hoy; wb.modified = hoy;
+    wb.title = `Notas por módulo · ${vista}`; wb.subject = "Academia CV+ · Reporte de capacitación";
+    wb.description = "Documento de solo lectura generado desde el panel de capacitación de la Academia CV+.";
+    wb.views = [{ x: 0, y: 0, width: 28000, height: 16000, firstSheet: 0, activeTab: 0, visibility: "visible" }];
+    const logoId = logo ? wb.addImage({ base64: logo.base64, extension: "png" }) : null;
+    const relleno = argb => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+    const letra = (size, color, bold, extra) => Object.assign({ name: "Poppins", size, bold: !!bold, color: { argb: color } }, extra || {});
+    const fino = { style: "thin", color: { argb: X.linea } };
+    const pelo = { style: "hair", color: { argb: X.linea } };
+    // Pinta y une un bloque de celdas
+    const caja = (ws, r1, c1, r2, c2, o) => {
+      if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2);
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
+        const cel = ws.getCell(r, c);
+        if (o.fill) cel.fill = relleno(o.fill);
+        if (o.borde) cel.border = { top: r === r1 ? o.borde : undefined, bottom: r === r2 ? o.borde : undefined, left: c === c1 ? o.borde : undefined, right: c === c2 ? o.borde : undefined };
+      }
+      const cel = ws.getCell(r1, c1);
+      if (o.v !== undefined) cel.value = o.v;
+      if (o.font) cel.font = o.font;
+      if (o.numFmt) cel.numFmt = o.numFmt;
+      cel.alignment = Object.assign({ vertical: "middle", horizontal: "left", wrapText: true }, o.al || {});
+      return cel;
+    };
+    // Encabezado de marca CV+: franja cian, logo, título, sello de solo lectura y franja dorada
+    const marca = (ws, nCols, colTitulo, titulo, subtitulo, colSello, anchoSello, selloCorto) => {
+      const fin = colSello ? Math.min(nCols, colSello + (anchoSello || 2) - 1) : 0;
+      ws.getRow(1).height = 7; ws.getRow(2).height = 30; ws.getRow(3).height = 18; ws.getRow(4).height = 16; ws.getRow(5).height = 4; ws.getRow(6).height = 10;
+      for (let c = 1; c <= nCols; c++) { ws.getCell(1, c).fill = relleno(X.cian); ws.getCell(5, c).fill = relleno(X.oro); }
+      if (logoId != null) ws.addImage(logoId, { tl: { col: 0.12, row: 1.25 }, ext: { width: Math.round(50 * logo.ratio), height: 50 }, editAs: "oneCell" });
+      const t = ws.getCell(2, colTitulo); t.value = titulo; t.font = letra(18, X.carbon, true); t.alignment = { vertical: "bottom" };
+      const s = ws.getCell(3, colTitulo); s.value = subtitulo; s.font = letra(9.5, X.gris); s.alignment = { vertical: "middle" };
+      const k = ws.getCell(4, colTitulo); k.value = { richText: [{ text: "ACADEMIA CV+ ", font: letra(8, X.cian, true) }, { text: "· Reporte de capacitación · " + fecha, font: letra(8, X.gris) }] };
+      if (colSello) {
+        caja(ws, 2, colSello, 2, fin, { v: "🔒 SOLO LECTURA", fill: X.carbon, font: letra(9, X.oro, true), al: { horizontal: "center" } });
+        if (!selloCorto) caja(ws, 3, colSello, 3, fin, { v: "Documento protegido", fill: X.carbon, font: letra(7.5, X.blanco), al: { horizontal: "center" } });
+      }
+    };
+    const terminar = (ws, filaPie, nCols, area, tituloRep) => {
+      const p = ws.getCell(filaPie, 1); p.value = pie; p.font = letra(8, X.gris, false, { italic: true });
+      ws.pageSetup = Object.assign({ orientation: "landscape", paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+        margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.55, header: 0.2, footer: 0.25 } }, area ? { printArea: area } : {}, tituloRep ? { printTitlesRow: tituloRep } : {});
+      ws.headerFooter = { oddFooter: `&L&8&K373A36Ópticas CV+ · Academia CV+&C&8&K00ABC8Documento de solo lectura&R&8&K373A36Página &P de &N` };
+    };
+
+    /* ================= HOJA 1 · PORTADA ================= */
+    const wp = wb.addWorksheet("Portada", { properties: { tabColor: { argb: X.oro } }, views: [{ showGridLines: false, zoomScale: 100 }] });
+    wp.columns = [{ width: 2.5 }].concat(Array.from({ length: 12 }, () => ({ width: 11.5 }))).concat([{ width: 2.5 }]);
+    marca(wp, 14, 4, "Notas por módulo", `${vista} · Tabla general: usuarios y módulos`, 12);
+    // Título grande
+    wp.getRow(7).height = 16; wp.getRow(8).height = 34; wp.getRow(9).height = 18;
+    caja(wp, 7, 2, 7, 13, { v: "REPORTE EJECUTIVO DE CAPACITACIÓN", font: letra(9, X.cian, true, { }) });
+    caja(wp, 8, 2, 8, 13, { v: modSel ? `${modSel.key}. ${modSel.name}` : "Tabla general: usuarios y módulos", font: letra(24, X.carbon, true), al: { vertical: "middle" } });
+    caja(wp, 9, 2, 9, 13, { v: `${vista} · ${ambito} · ${filas.length} colaborador${filas.length === 1 ? "" : "es"} · ${mods.length} módulo${mods.length === 1 ? "" : "s"}`, font: letra(10, X.gris) });
+    // Tarjetas KPI
+    wp.getRow(10).height = 12; wp.getRow(11).height = 20; wp.getRow(12).height = 26; wp.getRow(13).height = 22; wp.getRow(14).height = 30;
+    const tarjeta = (c, etiqueta, valor, numFmt, sub, colorV, fondoV) => {
+      caja(wp, 11, c, 11, c + 2, { v: etiqueta, fill: X.cian, font: letra(8.5, X.blanco, true), al: { horizontal: "center" }, borde: { style: "thin", color: { argb: X.cian } } });
+      caja(wp, 12, c, 13, c + 2, { v: valor, numFmt, fill: fondoV || X.cianSuave, font: letra(26, colorV || X.carbon, true), al: { horizontal: "center" }, borde: { style: "thin", color: { argb: X.cian } } });
+      caja(wp, 14, c, 14, c + 2, { v: sub, fill: fondoV || X.cianSuave, font: letra(8, X.gris), al: { horizontal: "center" }, borde: { style: "thin", color: { argb: X.cian } } });
+    };
+    const tonoP = v => v == null ? [X.carbon, X.cianSuave] : cvxTono(v).map(k => X[k]);
+    tarjeta(2, "COLABORADORES", filas.length, "0", `${conAlguno} con al menos un módulo`);
+    tarjeta(5, "NOTA PROMEDIO", notaProm == null ? "—" : notaProm / 100, "0%", "promedio de la última nota de cada módulo", ...tonoP(notaProm));
+    tarjeta(8, "COBERTURA", posibles ? nCeldas / posibles : 0, "0%", `${nCeldas} de ${posibles} notas posibles`);
+    tarjeta(11, "APROBACIÓN (≥ 80)", nCeldas ? ok / nCeldas : 0, "0%", `${ok} de ${nCeldas} notas realizadas`, X.carbon, X.oroSuave);
+    // Filtros aplicados  |  Semáforo
+    wp.getRow(15).height = 14; wp.getRow(16).height = 22;
+    caja(wp, 16, 2, 16, 7, { v: "  Filtros aplicados", fill: X.carbon, font: letra(10, X.blanco, true) });
+    caja(wp, 16, 9, 16, 13, { v: "  Semáforo de notas", fill: X.carbon, font: letra(10, X.blanco, true) });
+    const filtros = [["Vista", vista], ["Zonas y sucursales", ambito], ["Módulos", modSel ? `${modSel.key}. ${modSel.name}` : `Todos (${mods.length})`],
+      ["Búsqueda", busqueda ? `«${busqueda}»` : "Sin búsqueda"], ["Periodo", periodo], ["Orden", ordenTxt], ["No incluye", "Personas marcadas «Ya no labora en la empresa»"]];
+    filtros.forEach(([k, v], i) => {
+      const r = 17 + i; wp.getRow(r).height = 19;
+      const fondo = i % 2 ? X.blanco : X.grisSuave;
+      caja(wp, r, 2, r, 3, { v: k, fill: fondo, font: letra(8.5, X.cian, true) });
+      caja(wp, r, 4, r, 7, { v, fill: fondo, font: letra(8.5, X.carbon) });
+    });
+    const sema = [["80 – 100", ok, "ok", "okB"], ["60 – 79", al, "al", "alB"], ["Menos de 60", cr, "cr", "crB"], ["Sin realizar", vacias, "gris2", "grisSuave"]];
+    sema.forEach(([t, n, f, b], i) => {
+      const r = 17 + i;
+      caja(wp, r, 9, r, 9, { v: t, fill: X[b], font: letra(8.5, X[f], true), al: { horizontal: "center" } });
+      caja(wp, r, 10, r, 10, { v: n, font: letra(10, X.carbon, true), al: { horizontal: "center" } });
+      caja(wp, r, 11, r, 12, { v: barra(pct(n, posibles), 14), font: letra(9, X[f]), al: { horizontal: "left", wrapText: false } });
+      caja(wp, r, 13, r, 13, { v: posibles ? n / posibles : 0, numFmt: "0%", font: letra(9, X.gris, true), al: { horizontal: "right" } });
+    });
+    caja(wp, 22, 9, 23, 13, { v: "Cada celda de la tabla es la última nota del colaborador en ese módulo. Aprobado = 80 o más.", font: letra(8, X.gris, false, { italic: true }), al: { vertical: "top" } });
+    // Top 5  |  Módulos con menor cobertura
+    wp.getRow(24).height = 14; wp.getRow(25).height = 22;
+    caja(wp, 25, 2, 25, 7, { v: modSel ? "  ★ Mejores notas del módulo" : "  ★ Top 5 · Mejores promedios", fill: X.oro, font: letra(10, X.carbon, true) });
+    caja(wp, 25, 9, 25, 13, { v: mods.length > 1 ? "  Módulos con menor cobertura" : "  Avance del módulo", fill: X.cian, font: letra(10, X.blanco, true) });
+    for (let i = 0; i < 5; i++) {
+      const r = 26 + i; wp.getRow(r).height = 24;
+      const f = top[i], fondo = i % 2 ? X.blanco : X.grisSuave;
+      if (f) {
+        const n = notaRank(f), [tf, tb] = cvxTono(n);
+        caja(wp, r, 2, r, 2, { v: i + 1, fill: i === 0 ? X.oro : fondo, font: letra(11, X.carbon, true), al: { horizontal: "center" } });
+        caja(wp, r, 3, r, 5, { v: { richText: [{ text: f.u.name, font: letra(8.5, X.carbon, true) }] }, fill: fondo });
+        caja(wp, r, 6, r, 6, { v: f.u.branch, fill: fondo, font: letra(7.5, X.gris) });
+        caja(wp, r, 7, r, 7, { v: n / 100, numFmt: "0%", fill: X[tb], font: letra(10, X[tf], true), al: { horizontal: "center" } });
+      } else if (i === 0) caja(wp, r, 2, r, 7, { v: "Aún no hay notas con estos filtros.", font: letra(8.5, X.gris, false, { italic: true }) });
+    }
+    const bajos = resMod.slice().sort((a, b) => a.cob - b.cob || (a.prom ?? 101) - (b.prom ?? 101)).slice(0, 5);
+    bajos.forEach((x, i) => {
+      const r = 26 + i, fondo = i % 2 ? X.blanco : X.grisSuave;
+      caja(wp, r, 9, r, 11, { v: `${x.m.key}. ${x.m.name}`, fill: fondo, font: letra(8.5, X.carbon, true) });
+      caja(wp, r, 12, r, 12, { v: { richText: [{ text: barra(x.cob, 5) + " ", font: letra(7, X.cian) }, { text: x.cob + "%", font: letra(8.5, X.carbon, true) }] }, fill: fondo, al: { horizontal: "center", wrapText: false } });
+      const [tf, tb] = x.prom == null ? ["gris2", "grisSuave"] : cvxTono(x.prom);
+      caja(wp, r, 13, r, 13, { v: x.prom == null ? "—" : x.prom / 100, numFmt: "0%", fill: X[tb], font: letra(9.5, X[tf], true), al: { horizontal: "center" } });
+    });
+    // Guía de lectura
+    wp.getRow(31).height = 14;
+    caja(wp, 32, 2, 34, 13, { v: { richText: [
+      { text: "Cómo leer este reporte  ", font: letra(9, X.cian, true) },
+      { text: "· Tabla general: una fila por colaborador y una columna por módulo, con la misma información y orden que el panel. " +
+        "· Promedio general: promedio de la última nota de cada módulo que la persona realizó. " +
+        "· Nivel: ★ Sobresaliente (90+), Aprobado (80–89), En desarrollo (60–79), Requiere refuerzo (< 60). " +
+        "· Por sucursal y Por módulo resumen la cobertura (notas realizadas ÷ notas posibles) y la aprobación. " +
+        "· Pasa el cursor sobre una nota para ver el promedio de intentos y cuántos intentos hizo.", font: letra(8.5, X.carbon) }] },
+      fill: X.cianSuave, borde: { style: "thin", color: { argb: X.cian } }, al: { vertical: "top" } });
+    wp.getRow(32).height = 20; wp.getRow(33).height = 20; wp.getRow(34).height = 20;
+    terminar(wp, 36, 14, "A1:N36");
+    wp.pageSetup.fitToHeight = 1;
+
+    /* ================= HOJA 2 · TABLA GENERAL ================= */
+    const nFijas = 5, nCols = nFijas + mods.length, H = 8;   // fila de encabezados
+    const rot = mods.length > 3;
+    const wt = wb.addWorksheet("Tabla general", { properties: { tabColor: { argb: X.cian } }, views: [{ state: "frozen", xSplit: 1, ySplit: H, showGridLines: false, zoomScale: 90 }] });
+    wt.columns = [{ width: 38 }, { width: 11 }, { width: 10 }, { width: 17 }, { width: 19 }].concat(mods.map(() => ({ width: rot ? 6.2 : 18 })));
+    // Sello «solo lectura» a la derecha del título (sin taparlo)
+    marca(wt, nCols, 2, rot ? "Tabla general: usuarios y módulos" : "Tabla general", `${vista} · ${ambito} · ${filas.length} colaboradores · ${mods.length} módulo${mods.length === 1 ? "" : "s"}`,
+      rot ? nFijas + 2 : nFijas + 1, rot ? 4 : 2, !rot);
+    const filtTxt = [busqueda ? `Búsqueda: «${busqueda}»` : null, `Orden: ${ordenTxt}`, `Periodo: ${periodo}`].filter(Boolean).join("   ·   ");
+    wt.getRow(7).height = 18;
+    const f7 = wt.getCell(7, 1); f7.value = filtTxt; f7.font = letra(8.5, X.gris, false, { italic: true });
+    const hr = wt.getRow(H); hr.height = rot ? 150 : 36;
+    ["Colaborador", "Promedio general", "Módulos", "Nivel", "Avance"].concat(mods.map(m => `${m.key}  ${m.name}`)).forEach((t, i) => {
+      const c = hr.getCell(i + 1); c.value = t;
+      c.fill = relleno(i < nFijas ? X.carbon : X.cian);
+      c.font = letra(i < nFijas ? 9.5 : 8.5, X.blanco, true);
+      c.alignment = i >= nFijas && rot ? { textRotation: 90, vertical: "bottom", horizontal: "center", wrapText: true } : { vertical: "middle", horizontal: i === 0 ? "left" : "center", wrapText: true, indent: i === 0 ? 1 : 0 };
+      c.border = { right: { style: "thin", color: { argb: i < nFijas ? "FF55584F" : X.cian2 } }, bottom: { style: "medium", color: { argb: X.oro } } };
+    });
+    let r = H + 1;
+    filas.forEach((f, i) => {
+      // Fila de grupo (como en el panel) cuando se agrupa por zona y sucursal
+      if (CVX_MATRIZ.orden === "zona" && (i === 0 || filas[i - 1].u.branch !== f.u.branch)) {
+        const n = filas.filter(x => x.u.branch === f.u.branch).length;
+        caja(wt, r, 1, r, nCols, { v: { richText: [{ text: `   ${f.u.zona} · `, font: letra(9, X.gris) }, { text: f.u.branch, font: letra(9.5, X.cian, true) }, { text: ` · ${n} pers.`, font: letra(9, X.gris) }] },
+          fill: X.grisSuave, al: { wrapText: false } });
+        wt.getCell(r, 1).border = { top: fino, bottom: fino };
+        wt.getRow(r).height = 22; r++;
+      }
+      const row = wt.getRow(r); row.height = 34;
+      const est = cvxEstatusTexto(f.u.estatus);
+      const nom = row.getCell(1);
+      nom.value = { richText: [{ text: f.u.name + "\n", font: letra(9.5, X.carbon, true) }, { text: `${f.u.zona} · ${f.u.branch}${est ? "  ·  " + est : ""}`, font: letra(7.5, est ? X.al : X.gris) }] };
+      nom.alignment = { vertical: "middle", wrapText: true, indent: 1 };
+      nom.fill = relleno(X.blanco);
+      // Promedio general
+      const pc = row.getCell(2);
+      if (f.prom != null) { const [tf, tb] = cvxTono(f.prom); pc.value = f.prom / 100; pc.numFmt = "0%"; pc.font = letra(10.5, X[tf], true); pc.fill = relleno(X[tb]); }
+      else { pc.value = "—"; pc.font = letra(10, X.gris2); }
+      // Módulos realizados
+      row.getCell(3).value = { richText: [{ text: String(f.hechos), font: letra(10.5, X.carbon, true) }, { text: "/" + totalMods, font: letra(8, X.gris) }] };
+      // Nivel
+      const [nt, nf, nb] = nivel(f.prom);
+      const nc = row.getCell(4); nc.value = nt; nc.font = letra(8.5, X[nf], true); nc.fill = relleno(X[nb]);
+      // Avance (barra)
+      const av = pct(f.hechos, totalMods);
+      row.getCell(5).value = { richText: [{ text: barra(av, 8) + "  ", font: letra(8, X.cian) }, { text: av + "%", font: letra(8.5, X.carbon, true) }] };
+      for (let c = 2; c <= nFijas; c++) row.getCell(c).alignment = { vertical: "middle", horizontal: "center", wrapText: false };
+      // Notas por módulo
+      mods.forEach((m, j) => {
+        const cel = row.getCell(nFijas + 1 + j), x = f.porMod[m.key];
+        cel.alignment = { vertical: "middle", horizontal: "center" };
+        if (x) {
+          const [tf, tb] = cvxTono(x.lastScore);
+          cel.value = x.lastScore; cel.numFmt = "0"; cel.font = letra(10, X[tf], true); cel.fill = relleno(X[tb]);
+          cel.note = { texts: [{ font: { bold: true, size: 9, name: "Poppins" }, text: `${m.name}\n` }, { font: { size: 9, name: "Poppins" }, text: `Última nota: ${x.lastScore}%\nPromedio de intentos: ${x.average}%\nIntentos: ${x.attempts}` }],
+            editAs: "absolute", protection: { locked: "True", lockText: "True" } };
+        } else { cel.value = "·"; cel.font = letra(10, X.gris2); cel.fill = relleno("FFF7F9FA"); }
+      });
+      for (let c = 1; c <= nCols; c++) row.getCell(c).border = { bottom: pelo, right: c === 1 || c === nFijas ? { style: "thin", color: { argb: "FFC9D3D6" } } : pelo };
+      r++;
+    });
+    // Totales por módulo
+    const tot = [["Realizaron", x => x.n, "0", null], ["Cobertura", x => x.cob / 100, "0%", null], ["Promedio del módulo", x => x.prom == null ? "—" : x.prom / 100, "0%", x => x.prom]];
+    tot.forEach(([t, fn, fmt, tono], k) => {
+      const row = wt.getRow(r + k); row.height = 22;
+      const a = row.getCell(1); a.value = t; a.font = letra(9, X.carbon, true); a.fill = relleno(k === 2 ? X.oroSuave : X.cianSuave); a.alignment = { vertical: "middle", indent: 1 };
+      for (let c = 2; c <= nFijas; c++) row.getCell(c).fill = relleno(k === 2 ? X.oroSuave : X.cianSuave);
+      if (k === 2 && notaProm != null) { const c2 = row.getCell(2); const [tf] = cvxTono(notaProm); c2.value = notaProm / 100; c2.numFmt = "0%"; c2.font = letra(10, X[tf], true); }
+      resMod.forEach((x, j) => {
+        const cel = row.getCell(nFijas + 1 + j); cel.value = fn(x); cel.numFmt = fmt;
+        cel.alignment = { horizontal: "center", vertical: "middle" };
+        const v = tono && tono(x);
+        cel.font = letra(8.5, v != null ? X[cvxTono(v)[0]] : X.carbon, true);
+        cel.fill = relleno(k === 2 ? X.oroSuave : X.cianSuave);
+      });
+      for (let c = 1; c <= nCols; c++) row.getCell(c).border = { top: k === 0 ? { style: "medium", color: { argb: X.cian } } : pelo, bottom: pelo };
+      for (let c = 2; c <= nFijas; c++) row.getCell(c).alignment = { horizontal: "center", vertical: "middle" };
+    });
+    r += tot.length + 1;
+    // Leyenda
+    const ley = [["Semáforo:", "carbon", null], ["80 – 100", "ok", "okB"], ["60 – 79", "al", "alB"], ["< 60", "cr", "crB"], ["· sin realizar", "gris2", "grisSuave"]];
+    wt.getRow(r).height = 20;
+    ley.forEach(([t, f, b], k) => { const c = wt.getCell(r, 1 + k); c.value = t; c.font = letra(8.5, X[f], true); if (b) c.fill = relleno(X[b]); c.alignment = { horizontal: k ? "center" : "right", vertical: "middle" }; });
+    terminar(wt, r + 2, nCols, null, `${H}:${H}`);
+
+    /* ================= HOJA 3 · POR SUCURSAL ================= */
+    const ws3 = wb.addWorksheet("Por sucursal", { properties: { tabColor: { argb: X.carbon } }, views: [{ state: "frozen", ySplit: 8, showGridLines: false }] });
+    ws3.columns = [{ width: 18 }, { width: 26 }, { width: 14 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 22 }, { width: 38 }];
+    marca(ws3, 8, 3, "Resultados por sucursal", `${vista} · ${ambito} · ${mods.length === 1 ? modSel.name : mods.length + " módulos"}`, 7);
+    ws3.getRow(7).height = 18;
+    ws3.getCell(7, 1).value = "Cobertura = notas realizadas ÷ notas posibles (personas × módulos). Aprobación = notas de 80 o más ÷ notas realizadas.";
+    ws3.getCell(7, 1).font = letra(8.5, X.gris, false, { italic: true });
+    const h3 = ws3.getRow(8); h3.height = 30;
+    ["Zona", "Sucursal", "Colaboradores", "Nota promedio", "Cobertura", "Aprobación", "Cobertura visual", "Mejor resultado"].forEach((t, i) => {
+      const c = h3.getCell(i + 1); c.value = t; c.fill = relleno(X.cian); c.font = letra(9.5, X.blanco, true);
+      c.alignment = { horizontal: i < 2 || i === 7 ? "left" : "center", vertical: "middle", wrapText: true, indent: i < 2 || i === 7 ? 1 : 0 };
+      c.border = { bottom: { style: "medium", color: { argb: X.oro } }, right: { style: "thin", color: { argb: X.cian2 } } };
+    });
+    let r3 = 9;
+    const filaRes = (row, zona, suc, g, estilo) => {
+      const [tf, tb] = g.prom == null ? ["gris2", "grisSuave"] : cvxTono(g.prom);
+      [zona, suc, g.personas, g.prom == null ? "—" : g.prom / 100, g.cob / 100, g.n ? g.apr / 100 : "—", null,
+        g.mejor ? `${g.mejor.f.u.name} · ${g.mejor.p}%` : "—"].forEach((v, k) => { row.getCell(k + 1).value = v; });
+      row.height = estilo === "zona" ? 24 : 21;
+      for (let c = 1; c <= 8; c++) {
+        const cel = row.getCell(c);
+        cel.font = estilo === "zona" ? letra(9.5, X.blanco, true) : estilo === "total" ? letra(10, X.carbon, true) : letra(9, X.carbon, c === 2);
+        cel.fill = relleno(estilo === "zona" ? X.carbon : estilo === "total" ? X.oro : (r3 % 2 ? X.blanco : X.grisSuave));
+        cel.alignment = { vertical: "middle", horizontal: c < 3 || c === 8 ? "left" : "center", indent: c < 3 || c === 8 ? 1 : 0, wrapText: c === 8 };
+        cel.border = { bottom: pelo };
+      }
+      [4, 5, 6].forEach(c => { if (typeof row.getCell(c).value === "number") row.getCell(c).numFmt = "0%"; });
+      if (!estilo && g.prom != null) { row.getCell(4).fill = relleno(X[tb]); row.getCell(4).font = letra(9.5, X[tf], true); }
+      row.getCell(7).value = { richText: [{ text: barra(g.cob, 10), font: letra(8, estilo === "zona" ? X.oro : X.cian) }] };
+      if (!estilo) row.getCell(8).font = letra(8.5, X.gris);
+    };
+    const zonas = [...new Set(sucs.map(s => s.zona))];
+    zonas.forEach(z => {
+      const enZona = sucs.filter(s => s.zona === z);
+      filaRes(ws3.getRow(r3), z, `${enZona.length} sucursal${enZona.length === 1 ? "" : "es"}`, resumenGrupo(enZona.flatMap(s => s.filas)), "zona"); r3++;
+      enZona.forEach(s => { filaRes(ws3.getRow(r3), "", s.suc, resumenGrupo(s.filas)); r3++; });
+    });
+    filaRes(ws3.getRow(r3), "TOTAL", ambito, resumenGrupo(filas), "total"); r3 += 2;
+    terminar(ws3, r3, 8, null, "8:8");
+
+    /* ================= HOJA 4 · POR MÓDULO ================= */
+    const ws4 = wb.addWorksheet("Por módulo", { properties: { tabColor: { argb: X.cian } }, views: [{ state: "frozen", ySplit: 8, showGridLines: false }] });
+    ws4.columns = [{ width: 7 }, { width: 44 }, { width: 13 }, { width: 12 }, { width: 22 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 }];
+    marca(ws4, 9, 3, "Resultados por módulo", `${vista} · ${ambito} · ${filas.length} colaboradores`, 8);
+    ws4.getRow(7).height = 18;
+    ws4.getCell(7, 1).value = "Por reforzar = realizaron el módulo pero su última nota es menor a 80. Pendientes = aún no lo realizan.";
+    ws4.getCell(7, 1).font = letra(8.5, X.gris, false, { italic: true });
+    const h4 = ws4.getRow(8); h4.height = 30;
+    ["#", "Módulo", "Realizaron", "Cobertura", "Cobertura visual", "Nota promedio", "Aprobados", "Por reforzar", "Pendientes"].forEach((t, i) => {
+      const c = h4.getCell(i + 1); c.value = t; c.fill = relleno(X.cian); c.font = letra(9.5, X.blanco, true);
+      c.alignment = { horizontal: i === 1 ? "left" : "center", vertical: "middle", wrapText: true, indent: i === 1 ? 1 : 0 };
+      c.border = { bottom: { style: "medium", color: { argb: X.oro } }, right: { style: "thin", color: { argb: X.cian2 } } };
+    });
+    resMod.forEach((x, i) => {
+      const row = ws4.getRow(9 + i); row.height = 22;
+      [x.m.key, x.m.name, `${x.n}/${filas.length}`, x.cob / 100, null, x.prom == null ? "—" : x.prom / 100, x.apr, x.ref, x.pend].forEach((v, k) => { row.getCell(k + 1).value = v; });
+      for (let c = 1; c <= 9; c++) {
+        const cel = row.getCell(c);
+        cel.font = letra(9, X.carbon, c <= 2); cel.fill = relleno(i % 2 ? X.blanco : X.grisSuave);
+        cel.alignment = { vertical: "middle", horizontal: c === 2 ? "left" : "center", indent: c === 2 ? 1 : 0 };
+        cel.border = { bottom: pelo };
+      }
+      row.getCell(1).font = letra(9, X.cian, true);
+      row.getCell(4).numFmt = "0%";
+      row.getCell(5).value = { richText: [{ text: barra(x.cob, 10), font: letra(8, X.cian) }] };
+      if (x.prom != null) { const [tf, tb] = cvxTono(x.prom); const c6 = row.getCell(6); c6.numFmt = "0%"; c6.font = letra(9.5, X[tf], true); c6.fill = relleno(X[tb]); }
+      else row.getCell(6).font = letra(9, X.gris2);
+      row.getCell(7).font = letra(9, X.ok, true); row.getCell(8).font = letra(9, x.ref ? X.cr : X.gris2, true); row.getCell(9).font = letra(9, x.pend ? X.al : X.gris2, true);
+    });
+    terminar(ws4, 9 + resMod.length + 1, 9, null, "8:8");
+
+    /* ---------- Protección: se puede ver y seleccionar, no editar ---------- */
+    for (const hoja of [wp, wt, ws3, ws4]) {
+      await hoja.protect(CVX_XLS_CLAVE, { selectLockedCells: true, selectUnlockedCells: true, spinCount: 20000 });
+    }
+    let buf = await wb.xlsx.writeBuffer();
+    buf = await cvxXlsBloquearLibro(buf);
+
+    const limpio = t => cvxNorm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    const yyyy = new Date().toLocaleDateString("en-CA", { timeZone: "America/El_Salvador" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    a.download = `Academia-CVmas_Notas-por-modulo_${vista}${modSel ? "_" + limpio(modSel.name) : ""}_${yyyy}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) {
+    console.error(e);
+    alert("No se pudo generar el Excel (" + (e.message || e) + "). Revisa tu conexión e intenta de nuevo.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = txtBtn; }
+  }
 };
 
 // Exportación simple (respaldo si no carga la librería con formato)
