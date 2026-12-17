@@ -871,7 +871,7 @@ margin-bottom:15px;
       <div id="dashboard-view">
         <div class="dash-welcome">
           <div class="dash-welcome-text">
-            <h2>¡Bienvenido a la Academia Ópticas CV+! 👋</h2>
+            <h2>¡Bienvenido a la Academia Ópticas CV+<span id="dash-nombre"></span>! 👋</h2>
             <p id="dash-intro">Tu plataforma de capacitación en el mundo de la óptica. Estudia los módulos, practica con los quizzes y conviértete en un experto asesor.</p>
           </div>
           <div class="dash-welcome-stats">
@@ -3548,6 +3548,13 @@ const MODULO_SUMAS = {
 
     <div class="cv-sumas-cta">
       <div class="cv-sumas-txt">
+        <strong>❓ Preguntas y situaciones SUMÁS</strong>
+        <span>Lo que preguntan los clientes y el equipo, situaciones reales de sucursal para practicar, calculadora del descuento y simulador de etiquetas.</span>
+      </div>
+      <button class="cv-btn-sumas" type="button" onclick="abrirSumas('preguntas')">Abrir preguntas</button>
+    </div>
+    <div class="cv-sumas-cta">
+      <div class="cv-sumas-txt">
         <strong>🎬 Videos interactivos SUMÁS</strong>
         <span>7 videos cortos con preguntas en el camino. Empieza por el 1 o ve directo al tema que necesites.</span>
       </div>
@@ -4500,6 +4507,18 @@ function showDashboard() {
     }
   } catch(e) {}
 }
+// Saludo del inicio con el primer nombre del usuario (campo «name» en Firebase).
+// Si la cuenta aún no tiene nombre real (solo el inicio del correo), el saludo queda como antes.
+window.cvpPonerNombre = function(nombre, email){
+  const el = document.getElementById('dash-nombre');
+  if (!el) return;
+  let n = String(nombre || '').trim();
+  const usuarioCorreo = String(email || '').split('@')[0].trim().toLowerCase();
+  if (!n || n.indexOf('@') !== -1 || n.toLowerCase() === usuarioCorreo || /\d/.test(n)) { el.textContent = ''; return; }
+  n = n.split(/\s+/)[0];
+  n = n.charAt(0).toLocaleUpperCase('es') + n.slice(1).toLocaleLowerCase('es');
+  el.textContent = ', ' + n;
+};
 function showModule(id) {
   const mod = MODULES.find(m=>m.id===id);
   if(!mod) return;
@@ -5941,6 +5960,8 @@ if(user) {
    } else {
       // Ingresos siguientes: actualizar solo la fecha (merge conserva el resto)
       window.CVP_CONTENT_ROLE = snap.data().role || snap.data().rol || "participant";
+      // Primer nombre para el saludo del inicio (campo «name» del usuario en Firebase)
+      try { window.cvpPonerNombre && window.cvpPonerNombre(snap.data().name, user.email); } catch(e) {}
       // Excepción dada por Capacitación: puede hacer el quiz de SUMÁS sin repetir videos y guía
       window.CVP_EXCEPCION_SUMAS = !!snap.data().excepcionSumas;
       await setDoc(ref, {
@@ -8111,6 +8132,21 @@ function cvpBotToggleMic(){
   };
 })();
 </script>
+<!-- ═══ PREGUNTAS Y SITUACIONES SUMÁS: abre herramientas/sumas-preguntas-situaciones.html en el modal SUMÁS ═══
+     Herramienta de consulta y práctica: no lleva nota ni es requisito del quiz. -->
+<script>
+(function(){
+  var abrirOriginal = window.abrirSumas;
+  window.abrirSumas = function(tipo, ancla){
+    if (tipo !== 'preguntas') return abrirOriginal(tipo, ancla);
+    var m = document.getElementById('modal-sumas');
+    document.getElementById('sumas-titulo').textContent = '❓ SUMÁS · Preguntas y situaciones';
+    document.getElementById('sumas-frame').src = 'herramientas/sumas-preguntas-situaciones.html' + (ancla ? '#' + ancla : '');
+    m.classList.add('abierto');
+    m.setAttribute('aria-hidden', 'false');
+  };
+})();
+</script>
 <!-- ═══ SIMULADOR SUMÁS · uso (entradas, tiempo y práctica) para el panel admin. No es requisito del quiz. ═══ -->
 <script>
 (function(){
@@ -9104,6 +9140,7 @@ function cvpBotToggleMic(){
 (function(){
   var HERRAMIENTAS = {
     simulador:  function(a){ window.abrirSumas('simulador', a); },
+    preguntas:  function(a){ window.abrirSumas('preguntas', a); },
     videos:     function(a){ window.abrirSumas('videos', a); },
     guia:       function(a){ window.abrirSumas('guia', a); },
     anatomia:   function(){ window.abrirSimuladorOjo(); },
