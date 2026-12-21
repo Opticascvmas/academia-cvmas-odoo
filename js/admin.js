@@ -51,6 +51,7 @@ const MODULE_NAMES = {
   "28": "Ovvo Optics",
   "29": "AR SHIELD",
   "30": "LUMIZERA",
+  "31": "Reclamos con criterio",
   // ...agrega o corrige los que necesites
 };
 
@@ -93,6 +94,7 @@ const MODULE_NAMES_OPTO = {
  "118": "Aros oftalmicos y ficha de marca",
  "129": "AR SHIELD",
  "130": "LUMIZERA",
+ "131": "Reclamos con criterio",
 };
 const TOTAL_MODULES_OPTO = Object.keys(MODULE_NAMES_OPTO).length;
 
