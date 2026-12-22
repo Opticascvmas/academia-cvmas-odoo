@@ -52,6 +52,7 @@ const MODULE_NAMES = {
   "29": "AR SHIELD",
   "30": "LUMIZERA",
   "31": "Reclamos con criterio",
+  "32": "Convenio ASESUISA",
   // ...agrega o corrige los que necesites
 };
 
@@ -95,6 +96,7 @@ const MODULE_NAMES_OPTO = {
  "129": "AR SHIELD",
  "130": "LUMIZERA",
  "131": "Reclamos con criterio",
+ "132": "Convenio ASESUISA",
 };
 const TOTAL_MODULES_OPTO = Object.keys(MODULE_NAMES_OPTO).length;
 
