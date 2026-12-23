@@ -5807,6 +5807,7 @@ init();
     '.rcl-luz h4{margin:0 0 2px;font-size:15px;color:#373a36}.rcl-luz .acc{display:block;font-weight:700;margin-bottom:6px}' +
     '.rcl-luz ul{margin:0;padding-left:18px}' +
     '.rcl-luz.v{background:#E8F5E9;border-color:#A5D6A7}.rcl-luz.a{background:#FFF8E1;border-color:#FFD966}.rcl-luz.r{background:#FDECEA;border-color:#F5B7B1}' +
+    '.rcl-oro{background:#373a36;color:#fff;border-left:8px solid #ffc629;border-radius:12px;padding:16px 20px;margin:16px 0}.rcl-oro h3{color:#ffc629;margin:0 0 8px;font-size:18px}.rcl-oro p{color:#fff;margin:0 0 10px;font-size:14px;line-height:1.6}.rcl-oro strong{color:#fff}.rcl-oro .di{background:#fff;color:#373a36;border-radius:10px;padding:12px 14px;margin:0;font-size:15px}.rcl-oro .di b{color:#006B7E}' +
     '.rcl-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:14px 0}' +
     '.rcl-dato{background:#373a36;color:#fff;border-radius:12px;padding:14px;text-align:center}' +
     '.rcl-dato b{display:block;font-size:23px;color:#ffc629;line-height:1.15}' +
@@ -5827,11 +5828,16 @@ init();
     opcionesAleatorias: true,   // la respuesta correcta cambia de letra en cada intento
     content: `
     <h2>Reclamos con criterio: ni sí a todo, ni un no seco</h2>
-    <p>Ajustar aros es de lo que más hacemos en tienda. Un ajuste de dos minutos puede convertirse en un reclamo si no prevenimos el riesgo. En este módulo aprendes a <strong>reconocer un aro en riesgo</strong>, a <strong>pedir permiso antes de tocarlo</strong>, a <strong>aplicar la política de garantías</strong>, a <strong>explicarla sin perder al cliente</strong> y a <strong>registrar el reclamo en Odoo</strong>.</p>
+    <p>Ajustar aros es de lo que más hacemos en tienda. Un ajuste de dos minutos puede convertirse en un reclamo si no prevenimos el riesgo. En este módulo aprendes a <strong>reconocer un aro en riesgo</strong>, a <strong>pedir permiso antes de tocarlo</strong>, a <strong>aplicar la política de garantías</strong>, a <strong>explicarla sin perder al cliente</strong>, a <strong>escalar el caso a tu superior</strong> y a <strong>registrar el reclamo en Odoo</strong>.</p>
     <div class="rcl-reglas">
       <div class="rcl-regla">Antes de tocar,<b>pregunta.</b></div>
       <div class="rcl-regla">Antes de decir no,<b>ofrece.</b></div>
       <div class="rcl-regla">Antes de despedir,<b>registra.</b></div>
+    </div>
+    <div class="rcl-oro">
+      <h3>🔑 Regla de oro: tú recibes y escalas, tu superior decide</h3>
+      <p>Como asesor visual u optometrista <strong>no apruebas garantías, cambios ni devoluciones</strong>. Aunque el producto esté dentro del tiempo de garantía, <strong>no le digas que sí al paciente</strong>. Estar en plazo solo significa que el caso se puede evaluar.</p>
+      <p class="di"><b>Con garantía o sin garantía, di:</b><br>«Déjemelos, por favor. Voy a escalar su caso a mi superior y me voy a comunicar con usted para darle la respuesta.»</p>
     </div>
     <div class="cv-sumas-cta">
       <div class="cv-sumas-txt">
@@ -5871,7 +5877,7 @@ init();
     <div class="info-box">📝 <strong>Constancia de manipulación sin responsabilidad (formato CV+).</strong> Lleva fecha y sucursal, nombre y DUI del cliente, pedido si aplica, la pieza (marca, material, color), el trabajo solicitado, el estado observado y las dos firmas. Protege al cliente, porque sabe a qué se expone; a ti, porque queda claro que se lo explicaste; y a la sucursal, porque el daño previo queda documentado.</div>
 
     <h2>2. La política en un vistazo</h2>
-    <p>Sale del <strong>Memorándum de Garantías y Devoluciones</strong>, vigente desde el 15 de marzo de 2023. Va impresa al reverso de la factura: <strong>el cliente también la tiene</strong>.</p>
+    <p>Sale del <strong>Memorándum de Garantías y Devoluciones</strong>, vigente desde el 15 de marzo de 2023. Va impresa al reverso de la factura: <strong>el cliente también la tiene</strong>. Úsala para orientar al cliente y documentar el caso, <strong>no para aprobarlo</strong>: la decisión es de tu superior.</p>
     <h3>¿Cuánto dura cada garantía?</h3>
     <div class="rcl-datos">
       <div class="rcl-dato"><b>12 meses</b><strong>Monturas oftálmicas</strong><span>Defecto de fábrica, desde la fecha de compra</span></div>
@@ -5892,11 +5898,12 @@ init();
       <tr><td>Piezas rotas durante un uso normal</td><td>Reparaciones hechas por personal ajeno a CV+</td></tr>
     </table></div>
     <h3>Devoluciones: plazos y condiciones</h3>
+    <p>Cumplir el plazo y la condición permite <strong>solicitar</strong> la devolución; tú la escalas y tu superior la autoriza.</p>
     <div class="rcl-tabla"><table class="comparison-table">
       <tr><th>Producto</th><th>Plazo</th><th>Condición</th></tr>
       <tr><td><strong>Gafas de sol</strong></td><td>24 horas</td><td>Pieza en perfectas condiciones, con estuche y paño. Basta el documento de identidad</td></tr>
       <tr><td><strong>Monturas oftálmicas</strong></td><td>12 horas</td><td>Después de hacer el pedido: luego los lentes ya entran a fabricación</td></tr>
-      <tr><td><strong>Lentes oftálmicos</strong></td><td>Tras examen</td><td>Nuevo examen con optometrista CV+; si no se soluciona, procede. No aplica con receta externa</td></tr>
+      <tr><td><strong>Lentes oftálmicos</strong></td><td>Tras examen</td><td>Nuevo examen con optometrista CV+; si no se soluciona, se escala a tu superior. No aplica con receta externa</td></tr>
       <tr><td><strong>Lentes de contacto</strong></td><td>12 horas</td><td>Examen hecho en CV+, devolver la caja y no haber usado más del 50 %. No aplica a pedidos web</td></tr>
     </table></div>
     <p><strong>Reintegro:</strong> máximo 30 días hábiles desde que se aprueba la solicitud. <strong>Casos especiales:</strong> fallecimiento del paciente, extranjero que debe regresar antes de iniciar la producción, o retraso de laboratorio de más de 15 días.</p>
@@ -5906,8 +5913,8 @@ init();
     <p>El cliente puede no recibir lo que pidió, pero siempre debe irse sabiendo que quisimos ayudarle.</p>
     <div class="rcl-tabla"><table class="comparison-table">
       <tr><th>Perfil</th><th>Cómo actúa</th></tr>
-      <tr><td><strong>El complaciente</strong></td><td>Dice sí a todo. Promete lo que la política no cubre y deja mal al compañero que recibe el caso después.</td></tr>
-      <tr><td><strong>✅ El resolutivo (nosotros)</strong></td><td>Escucha, revisa, explica con la política en la mano y siempre ofrece una salida.</td></tr>
+      <tr><td><strong>El complaciente</strong></td><td>Dice sí a todo. Promete cambios que no le toca aprobar, aunque haya garantía, y deja mal al compañero que recibe el caso después.</td></tr>
+      <tr><td><strong>✅ El resolutivo (nosotros)</strong></td><td>Escucha, revisa, explica con la política en la mano, escala el caso a su superior y le da seguimiento al cliente.</td></tr>
       <tr><td><strong>El tozudo</strong></td><td>«Eso no tiene garantía» y punto. El cliente se va sintiendo que no nos importa.</td></tr>
     </table></div>
     <div class="info-box">💡 Un «no» con una alternativa se recuerda como ayuda. Un «no» solo se recuerda como rechazo.</div>
@@ -5915,27 +5922,39 @@ init();
     <div class="rcl-5a">
       <div><b>1. Atender</b>Escucha completo, sin interrumpir ni defenderte.</div>
       <div><b>2. Analizar</b>Revisa la pieza frente al cliente y la fecha del pedido.</div>
-      <div><b>3. Aclarar</b>Explica qué aplica y por qué, con la política, no con opinión.</div>
-      <div><b>4. Alternativa</b>Nunca un no sin una opción concreta.</div>
-      <div><b>5. Anotar</b>Registra el reclamo en Odoo el mismo día.</div>
+      <div><b>3. Aclarar</b>Explica el plazo con la política, no con opinión, y que la respuesta la da tu superior.</div>
+      <div><b>4. Alternativa</b>Que siempre se vaya con un siguiente paso claro.</div>
+      <div><b>5. Anotar</b>Registra el reclamo en Odoo y escálalo a tu superior el mismo día.</div>
     </div>
+    <h3>Cómo escalar el caso, paso a paso</h3>
+    <ol>
+      <li><strong>Revisa</strong> la pieza frente al cliente y verifica la fecha en el pedido.</li>
+      <li><strong>Recibe</strong> el producto y dile que vas a escalar el caso, sin adelantar un sí.</li>
+      <li><strong>Registra</strong> el reclamo en Odoo con lo que verificaste.</li>
+      <li><strong>Escala</strong> el caso a tu superior el mismo día. Solo tu superior puede aprobarlo.</li>
+      <li><strong>Comunícate</strong> con el cliente y dale la respuesta que recibiste, sea sí o no.</li>
+    </ol>
+    <div class="speech-box"><p>«Entiendo su caso y ya revisé la pieza con usted. Déjemelos, por favor: voy a escalarlo a mi superior y me voy a comunicar con usted para darle la respuesta. ¿Me confirma su número de teléfono?»</p></div>
+    <p><strong>Si el cliente insiste:</strong> «¿Pero sí me lo van a cambiar?»</p>
+    <div class="speech-box"><p>«Su producto está dentro del plazo, y eso permite evaluar su caso. La aprobación no depende de mí, y prefiero no asegurarle algo que todavía no me han confirmado. Yo le doy seguimiento y le aviso.»</p></div>
     <h3>Cambia la frase, cambia la experiencia</h3>
     <div class="rcl-tabla"><table class="comparison-table">
       <tr><th>Evita</th><th>Di</th></tr>
-      <tr><td>«Eso no tiene garantía.»</td><td>«Déjeme revisar su caso: veo la fecha de compra y el estado de la pieza para decirle exactamente qué podemos hacer.»</td></tr>
-      <tr><td>«Es culpa suya, lo dejó en el carro.»</td><td>«Este tipo de daño aparece cuando el lente se expone al calor; por eso no entra como defecto de fábrica. Lo que sí puedo ofrecerle es…»</td></tr>
-      <tr><td>«Yo no puedo hacer nada.»</td><td>«Autorizarlo no está en mis manos, pero lo traslado hoy mismo y yo le doy seguimiento.»</td></tr>
-      <tr><td>«Sí, sí, se lo cambiamos.» (sin revisar)</td><td>«Lo vamos a revisar; si aplica la garantía se lo confirmo y le explico el proceso.»</td></tr>
+      <tr><td>«Eso no tiene garantía.»</td><td>«Déjeme revisar la fecha de compra y el estado de la pieza. Con eso escalo su caso a mi superior y le comunico la respuesta.»</td></tr>
+      <tr><td>«Es culpa suya, lo dejó en el carro.»</td><td>«Este tipo de daño aparece cuando el lente se expone al calor; por eso normalmente no entra como defecto de fábrica. Si gusta, escalo su caso a mi superior y le comunico la respuesta.»</td></tr>
+      <tr><td>«Yo no puedo hacer nada.»</td><td>«Autorizarlo no está en mis manos, pero lo escalo hoy mismo a mi superior y yo le doy seguimiento.»</td></tr>
+      <tr><td>«Sí, tiene garantía, se lo cambiamos.»</td><td>«Está dentro del plazo. Déjemelos: voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta.»</td></tr>
     </table></div>
     <h3>Cuando ya no tiene garantía vigente</h3>
     <ol>
       <li><strong>Verifica la fecha</strong> en el pedido: no supongas.</li>
       <li>Revisa si es <strong>defecto de fábrica o desgaste</strong> por uso.</li>
-      <li>Di el no <strong>claro y temprano</strong>, con la fecha.</li>
-      <li><strong>Ofrece de inmediato</strong> lo que sí podemos hacer: ajuste y limpieza si la pieza no está en riesgo, cotización de reparación o repuesto, montura o lentes nuevos, o examen visual si el reclamo es por visión.</li>
-      <li><strong>Caso límite</strong> (venció hace pocos días, cliente frecuente): consulta al jefe de tienda <strong>antes</strong> de responder.</li>
+      <li>Informa la fecha <strong>claro y temprano</strong>, sin crear expectativas. No prometas una excepción.</li>
+      <li><strong>Escala el caso a tu superior</strong> y dile al cliente que le comunicarás la respuesta.</li>
+      <li><strong>Ofrece mientras tanto</strong> lo que sí podemos hacer: ajuste y limpieza si la pieza no está en riesgo, cotización de reparación o repuesto, montura o lentes nuevos, o examen visual si el reclamo es por visión.</li>
+      <li><strong>Caso límite</strong> (venció hace pocos días, cliente frecuente): díselo a tu superior al escalarlo y no le adelantes nada al cliente.</li>
     </ol>
-    <div class="speech-box"><p>«Su garantía venció en marzo, así que no puedo cubrirlo como garantía. Pero no quiero que se vaya sin una solución: le puedo ofrecer…»</p></div>
+    <div class="speech-box"><p>«Según el pedido, su garantía venció en marzo. No quiero asegurarle algo que no me corresponde aprobar: déjemelos, voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta. Mientras tanto, también le puedo cotizar…»</p></div>
     <h3>El período de adaptación</h3>
     <div class="rcl-datos">
       <div class="rcl-dato"><b>15 días</b><strong>Monofocales</strong><span>Contados desde la entrega</span></div>
@@ -5951,7 +5970,7 @@ init();
     <p><strong>Al entregar, anticipa:</strong></p>
     <div class="speech-box"><p>«Los primeros días es normal sentir el piso un poco inclinado. Úselos todo el día, no solo un rato. Si después de 15 días (30 en progresivos) no siente mejoría, venga y lo revisamos.»</p></div>
     <p><strong>Cuando vuelve, escucha y revisa:</strong> «Qué bueno que vino. Cuénteme qué siente y en qué momentos.» Luego revisa uso continuo, ajuste de la montura y centraje. Si no se resuelve, optometrista.</p>
-    <div class="tip-box">🚫 <strong>Evita</strong> «Es que todavía no se acostumbra» sin haber revisado nada. Primero se revisa, después se explica. Y no confundas plazos: la adaptación (15 o 30 días) es práctica de tienda; la garantía de graduación es de 30 días. Un monofocal que no se adapta a los 15 días <strong>sigue dentro de garantía</strong> si el examen se hizo en CV+.</div>
+    <div class="tip-box">🚫 <strong>Evita</strong> «Es que todavía no se acostumbra» sin haber revisado nada. Primero se revisa, después se explica. Y no confundas plazos: la adaptación (15 o 30 días) es práctica de tienda; la garantía de graduación es de 30 días. Un monofocal que no se adapta a los 15 días <strong>sigue dentro del plazo de garantía</strong> si el examen se hizo en CV+: lo revisa el optometrista y el caso se escala.</div>
 
     <h2>4. Registrar en Odoo</h2>
     <p><strong>Si no está en Reclamos, para la empresa el reclamo no existe.</strong> Se registran todos, también los que se resuelven en el momento.</p>
@@ -5964,7 +5983,7 @@ init();
     </ol>
     <h3>Paso 1: cliente y datos del reclamo</h3>
     <img class="rcl-foto" src="${FOTO.paso1}" alt="Formulario de Reclamos: información del cliente y del reclamo, con los campos numerados">
-    <p>Solo buscas el <strong>pedido (1)</strong>, el S##### del producto que se reclama: los campos en gris <strong>(A)</strong> se completan con él. Después eliges <strong>Categoría (2)</strong>, <strong>Razón (3)</strong> y <strong>Tipo (4)</strong>, y completas <strong>Atendido por (5)</strong> y <strong>Autorizado por (6)</strong>.</p>
+    <p>Solo buscas el <strong>pedido (1)</strong>, el S##### del producto que se reclama: los campos en gris <strong>(A)</strong> se completan con él. Después eliges <strong>Categoría (2)</strong>, <strong>Razón (3)</strong> y <strong>Tipo (4)</strong>, y completas <strong>Atendido por (5)</strong>, que eres tú, y <strong>Autorizado por (6)</strong>, que es el superior que aprueba el caso. <strong>No te pongas tú como quien autoriza.</strong></p>
     <h3>Tres listas, tres preguntas</h3>
     <div class="rcl-tabla"><table class="comparison-table">
       <tr><th>Lista</th><th>Pregunta</th><th>Opciones</th></tr>
@@ -5989,12 +6008,12 @@ init();
     <img class="rcl-foto" src="${FOTO.paso3}" alt="Formulario de Reclamos: Rx a corregir y final, medidas y evaluación técnica del supervisor">
     <p>Solo si el reclamo es por eso: <strong>Rx a corregir y Rx final (12)</strong>, o <strong>medidas a corregir y finales (13)</strong>. La <strong>Evaluación técnica (S)</strong> la completa el supervisor: la sucursal no la llena.</p>
     <h3>La primera respuesta que sí sirve</h3>
-    <p>Quien recibe el reclamo en oficina no vio al cliente ni la pieza. Por eso «DIFERENCIAS», «re evaluar» o «Verificar RX» no le dicen nada. Una buena primera respuesta contesta cuatro cosas: <strong>qué reporta</strong> el cliente, <strong>desde cuándo</strong>, <strong>qué verificaste</strong> en tienda y <strong>qué ofreciste</strong>.</p>
-    <div class="info-box">✍️ «Paciente indica que ve borroso de lejos con el ojo derecho desde la entrega, hace 10 días. Se verifica centraje y altura según el pedido: correctos. Se remite a optometría para revalorar la Rx. Se le explicó el proceso y se le llamará con el resultado.»</div>
+    <p>Quien recibe el reclamo en oficina no vio al cliente ni la pieza. Por eso «DIFERENCIAS», «re evaluar» o «Verificar RX» no le dicen nada. Una buena primera respuesta contesta cuatro cosas: <strong>qué reporta</strong> el cliente, <strong>desde cuándo</strong>, <strong>qué verificaste</strong> en tienda y <strong>qué sigue</strong>: a quién lo escalaste y que le comunicarás la respuesta.</p>
+    <div class="info-box">✍️ «Paciente indica que ve borroso de lejos con el ojo derecho desde la entrega, hace 10 días. Se verifica centraje y altura según el pedido: correctos. Se remite a optometría para revalorar la Rx. Se escala el caso a mi superior y se le llamará para comunicarle la respuesta.»</div>
     <h3>Después de guardar: los estados</h3>
     <ul>
       <li><strong>Borrador:</strong> la sucursal crea y guarda el reclamo.</li>
-      <li><strong>Autorizado:</strong> se aprueba y continúa el trámite.</li>
+      <li><strong>Autorizado:</strong> tu superior lo aprobó y continúa el trámite. <strong>Hasta aquí le puedes decir que sí al cliente.</strong></li>
       <li><strong>No Autorizado:</strong> no procede; se informa al cliente con una alternativa.</li>
     </ul>
     <p>SAC lleva su propio estado: <strong>Seguimiento en curso</strong>, <strong>Sin respuesta de sucursal</strong> o <strong>Resuelto</strong>. Si ves «Sin respuesta de sucursal», SAC está esperando tu respuesta: revisa el chat del reclamo y responde el mismo día.</p>
@@ -6002,6 +6021,7 @@ init();
     <div class="highlight-box">
       <h4>🧠 Para recordar</h4>
       <ul>
+        <li><strong>Tú recibes y escalas; tu superior decide.</strong> Aunque esté en garantía, nunca adelantes un sí.</li>
         <li>Ante la duda, semáforo rojo: constancia firmada o no se toca.</li>
         <li>Montura 12 meses · lentes y tratamientos 6 meses · graduación 30 días con examen CV+.</li>
         <li>Adaptación: 15 días monofocales, 30 días progresivos y bifocales.</li>
@@ -6026,22 +6046,26 @@ init();
       {q:"¿Cuál de estos casos SÍ es defecto de fábrica de la montura?",opts:["Corrosión en las piezas metálicas","Rayones que aparecieron después de la entrega","Daño por dejarla dentro del vehículo","Reparación hecha por alguien ajeno a CV+"],c:0,e:"La corrosión en piezas metálicas está cubierta. Lo demás está en la lista de lo que no cubre."},
       {q:"¿Qué plazo hay para devolver unas gafas de sol?",opts:["24 horas, en perfectas condiciones y con estuche y paño","12 horas, sin condiciones","30 días desde la compra","12 meses, si trae la factura"],c:0,e:"Son 24 horas, con la pieza en perfectas condiciones, estuche y paño."},
       {q:"¿Por qué la devolución de una montura oftálmica solo se acepta dentro de las 12 horas después del pedido?",opts:["Porque luego los lentes entran a fabricación","Porque la montura pierde la garantía","Porque lo exige la ley","Porque la factura vence"],c:0,e:"El plazo es corto a propósito: después de 12 horas los lentes ya están en fabricación."},
-      {q:"Un asesor dice «sí, se lo cambiamos» sin revisar la pieza. ¿Qué perfil es?",opts:["El complaciente","El resolutivo","El tozudo","El analítico"],c:0,e:"El complaciente promete lo que la política quizá no cubre y deja mal al compañero que recibe el caso después."},
+      {q:"Un asesor dice «sí, tiene garantía, se lo cambiamos» sin que nadie lo haya autorizado. ¿Qué perfil es?",opts:["El complaciente","El resolutivo","El tozudo","El analítico"],c:0,e:"El complaciente promete algo que no le toca aprobar y deja mal al compañero que recibe el caso después."},
       {q:"¿Cuáles son las 5 A, en orden?",opts:["Atender, Analizar, Aclarar, Alternativa y Anotar","Anotar, Atender, Aclarar, Autorizar y Alternativa","Analizar, Atender, Autorizar, Anotar y Aclarar","Atender, Aceptar, Aclarar, Ajustar y Anotar"],c:0,e:"Atender, Analizar, Aclarar, Alternativa y Anotar: el esqueleto de cualquier reclamo."},
-      {q:"Unos lentes se dañaron por calor. ¿Cuál es la mejor forma de decirlo?",opts:["«Este daño aparece con el calor; por eso no entra como defecto de fábrica. Lo que sí puedo ofrecerle es…»","«Es culpa suya, los dejó en el carro.»","«Eso no tiene garantía.»","«No se preocupe, se los cambiamos.»"],c:0,e:"Explica la causa sin culpar y pasa de inmediato a la alternativa."},
-      {q:"La garantía de una montura venció hace 2 meses. ¿Cuándo se lo dices al cliente?",opts:["Temprano, con la fecha, y enseguida ofreces una alternativa","Al final, para no molestarlo","Solo si pregunta","Después de mandar la pieza a revisión"],c:0,e:"El error más común es decir el no al final, cuando ya se creó expectativa."},
-      {q:"Una cliente frecuente trae una montura cuya garantía venció hace 4 días. ¿Qué haces?",opts:["Consultas al jefe de tienda antes de responderle","Le dices que no y cierras el caso","Le prometes el cambio por ser cliente frecuente","Le pides que regrese la otra semana"],c:0,e:"Es un caso límite: se consulta al jefe de tienda antes de responder, sin prometer nada."},
+      {q:"Unos lentes se dañaron por calor. ¿Cuál es la mejor forma de decirlo?",opts:["«Este daño aparece con el calor y normalmente no entra como defecto de fábrica. Escalo su caso a mi superior y le comunico la respuesta.»","«Es culpa suya, los dejó en el carro.»","«Eso no tiene garantía.»","«No se preocupe, se los cambiamos.»"],c:0,e:"Explica la causa sin culpar ni prometer, y deja claro que la respuesta la da tu superior."},
+      {q:"La garantía de una montura venció hace 2 meses. ¿Cuándo se lo dices al cliente?",opts:["Temprano, con la fecha, y le dices que escalarás su caso","Al final, para no molestarlo","Solo si pregunta","Después de mandar la pieza a revisión"],c:0,e:"Si la fecha se dice al final, el cliente ya se hizo una expectativa. Infórmala temprano, sin prometer una excepción, y escala el caso a tu superior."},
+      {q:"Una cliente frecuente trae una montura cuya garantía venció hace 4 días. ¿Qué haces?",opts:["Escalas el caso a tu superior y le dices que le comunicarás la respuesta","Le dices que no y cierras el caso","Le prometes el cambio por ser cliente frecuente","Le pides que regrese la otra semana"],c:0,e:"Es un caso límite: la decisión es de tu superior. Tú lo escalas, sin prometer nada, y le comunicas la respuesta."},
       {q:"¿Cuánto dura el período de adaptación que se maneja en tienda?",opts:["15 días monofocales y 30 días progresivos y bifocales","30 días monofocales y 15 días progresivos","7 días para todos los lentes","6 meses, igual que la garantía del lente"],c:0,e:"15 días para monofocales y 30 para progresivos y bifocales, contados desde la entrega."},
       {q:"¿Cuál de estos síntomas se remite al optometrista?",opts:["Visión doble","Sentir el piso un poco inclinado","Bordes algo distorsionados en progresivos nuevos","Cansancio leve los primeros días"],c:0,e:"La visión doble, el dolor de cabeza persistente y el mareo que no disminuye se remiten. Lo demás es normal al inicio."},
       {q:"Un cliente vuelve a los 6 días porque no se acomoda a sus progresivos. ¿Qué haces primero?",opts:["Escuchas y revisas uso, ajuste de la montura y centraje","Le dices que todavía no se acostumbra","Pides lentes nuevos al laboratorio","Le ofreces la devolución"],c:0,e:"Primero se revisa, después se explica. Está dentro de los 30 días de adaptación."},
       {q:"En el formulario de Reclamos, ¿qué campo completa los datos en gris del cliente?",opts:["El pedido (S#####)","El teléfono","El número de DUI","El código de aro"],c:0,e:"Solo se busca el pedido: nombre, fecha, producto y sucursal se completan a partir de él."},
-      {q:"Bisagra floja en una montura oftálmica de 8 meses. ¿Qué razón eliges en Odoo?",opts:["Garantía CV+","Reclamo a Lesa","Rectificación","Atención al Cliente"],c:0,e:"Es defecto de fábrica en el aro y está dentro de los 12 meses: Garantía CV+."},
+      {q:"Bisagra floja en una montura oftálmica de 8 meses. ¿Qué razón eliges en Odoo?",opts:["Garantía CV+","Reclamo a Lesa","Rectificación","Atención al Cliente"],c:0,e:"Es defecto de fábrica en el aro y está dentro de los 12 meses: Garantía CV+. Elegir la razón no es aprobar el caso: eso lo hace tu superior."},
       {q:"Se pidió una altura y el laboratorio entregó otra. ¿Qué razón eliges?",opts:["Reclamo a Lesa","Rectificación","Garantía CV+","Calidad no óptima"],c:0,e:"El laboratorio no respetó lo pedido: Reclamo a Lesa. Sería Rectificación si la medida pedida era la que había que cambiar."},
       {q:"Al revalorar a un paciente de progresivos, la graduación cambia. ¿Qué razón eliges?",opts:["Rectificación","Reclamo a Lesa","Calidad no óptima","Atención al Cliente"],c:0,e:"Se corrige la graduación que se había pedido: Rectificación. Llena también Rx a corregir y Rx final."},
       {q:"¿Cuál de estas primeras respuestas le sirve a quien recibe el reclamo?",opts:["«Ve borroso de lejos con el OD desde la entrega, hace 10 días. Centraje y altura correctos. Se remite a optometría.»","«Verificar RX»","«GARANTIA DE ARO»","«Cliente molesto, favor resolver»"],c:0,e:"Dice qué reporta, desde cuándo, qué se verificó y qué sigue."},
       {q:"¿Quién llena la sección «Evaluación técnica» del reclamo?",opts:["El supervisor","El asesor que atendió","El cliente","El laboratorio"],c:0,e:"La completa el supervisor: la sucursal no la llena."},
       {q:"Un reclamo aparece como «Sin respuesta de sucursal». ¿Qué significa?",opts:["SAC espera tu respuesta: revisa el chat y responde el mismo día","El cliente no contestó","El reclamo fue rechazado","El laboratorio aún no lo recibe"],c:0,e:"SAC está esperando a la sucursal. Revisa el chat del reclamo y responde el mismo día."},
-      {q:"Resolviste el reclamo en el momento y el cliente se fue contento. ¿Lo registras en Odoo?",opts:["Sí, todo reclamo se registra","No, porque ya se resolvió","Solo si el cliente lo pide","Solo si hubo cambio de producto"],c:0,e:"Todo reclamo se registra, también los que se resuelven en el momento. Así se puede medir qué falla."}
+      {q:"Resolviste el reclamo en el momento y el cliente se fue contento. ¿Lo registras en Odoo?",opts:["Sí, todo reclamo se registra","No, porque ya se resolvió","Solo si el cliente lo pide","Solo si hubo cambio de producto"],c:0,e:"Todo reclamo se registra, también los que se resuelven en el momento. Así se puede medir qué falla."},
+      {q:"Una montura de 5 meses tiene la bisagra dañada de fábrica. El cliente pregunta: «¿Entonces sí me la cambian?». ¿Qué respondes?",opts:["«Déjemela. Voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta.»","«Sí, como está en garantía se la cambiamos sin problema.»","«Sí, pero tiene que esperar a que llegue la nueva.»","«No sé, eso no me toca a mí.»"],c:0,e:"Aunque esté en garantía, el asesor visual o el optometrista no aprueba. Recibes la pieza, escalas el caso y le comunicas la respuesta."},
+      {q:"¿Quién decide si se aprueba una garantía, un cambio o una devolución?",opts:["Tu superior","El asesor visual que atiende","El optometrista que hizo el examen","El cliente, si trae la factura"],c:0,e:"Asesores visuales y optometristas reciben, revisan, registran y escalan. La aprobación es de tu superior."},
+      {q:"Un producto está dentro del tiempo de garantía. ¿Qué significa eso para ti?",opts:["Que el caso se puede evaluar: lo recibes y lo escalas","Que ya puedes decirle que sí al cliente","Que se cambia de inmediato","Que no hace falta registrarlo en Odoo"],c:0,e:"Estar en plazo no es una aprobación. El caso se evalúa y la respuesta la da tu superior."},
+      {q:"Tu superior ya te dio la respuesta del caso. ¿Qué sigue?",opts:["Te comunicas con el cliente y se la explicas, sea sí o no","Esperas a que el cliente vuelva a preguntar","Solo le avisas si la respuesta fue sí","Cierras el caso sin avisarle"],c:0,e:"Le dijiste al cliente que te comunicarías: cumple, también cuando la respuesta es no, y ofrécele una alternativa."}
     ]
   };
   // Reparte la respuesta correcta entre A, B, C y D (rota las opciones de cada pregunta)
@@ -6068,7 +6092,8 @@ init();
     {term:"Aro cristalizado",def:"Aro reseco por el tiempo: superficie opaca, vetas blanquecinas o microgrietas. Se quiebra con calor o presión. Semáforo rojo: constancia firmada o no se toca.",cat:"Aros"},
     {term:"Constancia de manipulación",def:"Formato CV+ que el cliente firma antes de que se manipule una pieza en riesgo. Documenta el estado previo del aro y que se le explicó el riesgo.",cat:"Procesos"},
     {term:"Las 5 A",def:"Pasos para atender un reclamo: Atender, Analizar, Aclarar, Alternativa y Anotar.",cat:"Procesos"},
-    {term:"Garantía",def:"Montura oftálmica: 12 meses. Lentes oftálmicos y tratamientos: 6 meses. Gafas de sol: montura 12 y lentes 6 meses. Graduación: 30 días desde la entrega, si el examen se hizo en CV+. Memorándum vigente desde el 15 de marzo de 2023.",cat:"Procesos"},
+    {term:"Garantía",def:"Montura oftálmica: 12 meses. Lentes oftálmicos y tratamientos: 6 meses. Gafas de sol: montura 12 y lentes 6 meses. Graduación: 30 días desde la entrega, si el examen se hizo en CV+. Memorándum vigente desde el 15 de marzo de 2023. Estar en plazo no es una aprobación: el caso se escala.",cat:"Procesos"},
+    {term:"Escalar un caso",def:"Trasladar el reclamo a tu superior para que decida. El asesor visual u optometrista recibe el producto, registra el reclamo, escala y luego le comunica la respuesta al cliente. No aprueba garantías.",cat:"Procesos"},
     {term:"Período de adaptación",def:"Tiempo que se maneja en tienda para acostumbrarse a lentes nuevos: 15 días en monofocales y 30 días en progresivos y bifocales, desde la entrega.",cat:"Procesos"},
     {term:"Rectificación",def:"Razón de reclamo en Odoo: se corrige la graduación o la medida que se había pedido. Si el laboratorio fabricó distinto a lo pedido, es Reclamo a Lesa.",cat:"Procesos"}
   );
@@ -9698,6 +9723,7 @@ function cvpBotToggleMic(){
 <style>
   #modal-reclamos{display:none;position:fixed;inset:0;z-index:100000;flex-direction:column;background:#f1f5f6;font-family:'Poppins',sans-serif;color:#373a36}
   #modal-reclamos.abierto{display:flex}
+  #modal-reclamos .rsim-oro{background:#FFF8E1;border:1.5px solid #ffc629;border-radius:10px;padding:9px 12px;margin:10px 0;font-size:13px;line-height:1.45}
   #modal-reclamos .ars-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:#373a36;color:#fff;font-size:14px;font-weight:600;flex-shrink:0}
   #modal-reclamos .ars-bar small{display:block;font-weight:400;color:#cfd3cf;font-size:11.5px}
   #modal-reclamos .cv-cerrar{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -9817,9 +9843,9 @@ function cvpBotToggleMic(){
     { av:'👩‍💼', nombre:'Sra. Marta', dice:'«Se me quebró la bisagra derecha. Eso no debería pasar; espero que me la cambien.»',
       ficha:['Montura oftálmica CV+','Comprada hace 14 meses'], linea:[14,12,'meses','Garantía de montura'],
       pasos:[
-        { t:'Atender', q:'¿Cómo empiezas?', o:[['«Lamento lo de su montura. Déjeme revisar la pieza y la fecha del pedido para decirle qué podemos hacer.»','R'],['«No se preocupe, ahorita se la cambiamos.»','C'],['«Eso ya no tiene garantía.»','T']], e:'Escuchas, y antes de responder verificas pieza y fecha.' },
-        { t:'Aclarar', q:'El pedido dice 14 meses. ¿Cómo se lo explicas?', o:[['«Su montura tiene 14 meses y la garantía cubre 12, así que no puedo hacerlo como garantía. Lo que sí puedo hacer es…»','R'],['«Se pasó por poquito; seguro se la aprueban.»','C'],['«Ya se venció, no hay nada que hacer.»','T']], e:'El no va claro, temprano y con la fecha.' },
-        { t:'Alternativa', q:'¿Qué le ofreces?', o:[['Cotizar el repuesto o la reparación, o una montura nueva','R'],['Una bisagra gratis, sin consultar a nadie','C'],['Nada: que busque en otro lado','T']], e:'Nunca un no sin una opción concreta.' } ]},
+        { t:'Atender', q:'¿Cómo empiezas?', o:[['«Lamento lo de su montura. Déjeme revisar la pieza y la fecha del pedido para escalar bien su caso.»','R'],['«No se preocupe, ahorita se la cambiamos.»','C'],['«Eso ya no tiene garantía.»','T']], e:'Escuchas, y antes de responder verificas pieza y fecha.' },
+        { t:'Aclarar', q:'El pedido dice 14 meses. ¿Cómo se lo explicas?', o:[['«Su montura tiene 14 meses y la garantía cubre 12. No quiero prometerle algo que no me toca aprobar: escalo su caso a mi superior y le comunico la respuesta.»','R'],['«Se pasó por poquito; seguro se la aprueban.»','C'],['«Ya se venció, no hay nada que hacer.»','T']], e:'La fecha se dice claro y temprano, sin crear expectativas. La respuesta final la da tu superior.' },
+        { t:'Alternativa', q:'¿Qué le ofreces mientras espera la respuesta?', o:[['Cotizar el repuesto o la reparación, o una montura nueva','R'],['Una bisagra gratis, sin consultar a nadie','C'],['Nada: que busque en otro lado','T']], e:'Que no se vaya solo con una fecha vencida: siempre hay una opción que ofrecer.' } ]},
     { av:'👨‍🦳', nombre:'Don Julio', dice:'«Con los progresivos no veo. Al caminar miro borroso para abajo y para leer tengo que mover mucho la cabeza.»',
       ficha:['Primeros progresivos','Entregados hace 6 días','Examen en CV+'], linea:[6,30,'días','Período de adaptación'],
       pasos:[
@@ -9829,27 +9855,27 @@ function cvpBotToggleMic(){
     { av:'👩', nombre:'Srta. Paola', dice:'«Mis lentes ya están todos rayados y solo tienen tres meses. Los guardo en la bolsa de la camisa.»',
       ficha:['Lentes oftálmicos CV+','Entregados hace 3 meses','Rayones por ambas caras'], linea:[3,6,'meses','Garantía de lentes'],
       pasos:[
-        { t:'Analizar', q:'Están dentro de los 6 meses. ¿La garantía cubre los rayones?', o:[['No: los rayones reclamados después de la entrega no son defecto de fábrica','R'],['Sí: todo lo que pase en 6 meses se cambia','C'],['No, y tampoco cubre nada más','T']], e:'Estar en plazo no basta: también tiene que ser defecto de fábrica.' },
-        { t:'Aclarar', q:'¿Cómo lo dices sin culparla?', o:[['«Los rayones no entran como defecto de fábrica: aparecen cuando el lente roza con otras cosas. Le cuento cómo evitarlo.»','R'],['«Voy a decir que venían así de fábrica.»','C'],['«Es culpa suya por andarlos en la bolsa.»','T']], e:'Hablas de cómo se produce el daño, no de quién lo hizo.' },
-        { t:'Alternativa', q:'¿Cómo cierras?', o:[['Cotizas lentes nuevos y le das estuche y consejos de cuidado','R'],['Le prometes un descuento sin consultarlo','C'],['Le devuelves los lentes y pasas al siguiente cliente','T']], e:'Se va con una salida y sabiendo cómo cuidar los próximos.' } ]},
+        { t:'Analizar', q:'Están dentro de los 6 meses. ¿La garantía cubre los rayones?', o:[['No: los rayones reclamados después de la entrega no son defecto de fábrica','R'],['Sí: todo lo que pase en 6 meses se cambia','C'],['No, y tampoco cubre nada más','T']], e:'Estar en plazo no basta: también tiene que ser defecto de fábrica. Y aun así, quien aprueba es tu superior.' },
+        { t:'Aclarar', q:'¿Cómo lo dices sin culparla?', o:[['«Los rayones aparecen cuando el lente roza con otras cosas y normalmente no entran como defecto de fábrica. Escalo su caso a mi superior y le comunico la respuesta.»','R'],['«Voy a decir que venían así de fábrica.»','C'],['«Es culpa suya por andarlos en la bolsa.»','T']], e:'Hablas de cómo se produce el daño, no de quién lo hizo, y no das tú la respuesta final.' },
+        { t:'Alternativa', q:'¿Cómo cierras?', o:[['Registras y escalas el caso, le das consejos de cuidado y le ofreces cotizar lentes nuevos','R'],['Le prometes un descuento sin consultarlo','C'],['Le devuelves los lentes y pasas al siguiente cliente','T']], e:'Se va con una salida y sabiendo cómo cuidar los próximos.' } ]},
     { av:'🧔', nombre:'Don Ernesto', dice:'«El antirreflejo se me está pelando. ¿Esto es normal?»',
       ficha:['Lentes con antirreflejo CV+','Comprados hace 4 meses','Los limpia con el paño que le dimos'], linea:[4,6,'meses','Garantía de lentes'],
       pasos:[
-        { t:'Analizar', q:'¿Qué concluyes al revisar?', o:[['Está en plazo y el antirreflejo es parte de la garantía del lente: se tramita','R'],['Se le cambia la montura también, por las molestias','C'],['Los tratamientos no tienen garantía','T']], e:'Lentes y tratamientos tienen 6 meses. Este caso sí procede a trámite.' },
-        { t:'Aclarar', q:'¿Qué le dices?', o:[['«Está dentro de los 6 meses. Voy a registrar su caso y le explico el proceso y los siguientes pasos.»','R'],['«Mañana mismo los tiene listos.»','C'],['«Seguro los limpió mal.»','T']], e:'Explica el proceso y evita prometer una fecha que no te consta.' },
-        { t:'Anotar', q:'¿Cuándo lo registras en Odoo?', o:[['Hoy mismo, con una primera respuesta completa','R'],['Cuando los lentes nuevos ya estén en tienda','C'],['Solo si vuelve a reclamar','T']], e:'El reclamo se registra el mismo día.' } ]},
+        { t:'Analizar', q:'Está dentro de los 6 meses. ¿Qué concluyes?', o:[['El caso se puede evaluar: recibo los lentes y lo escalo; decide mi superior','R'],['Como está en garantía, ya le puedo decir que sí','C'],['Los tratamientos no tienen garantía','T']], e:'Lentes y tratamientos tienen 6 meses, así que el caso se puede evaluar. Estar en plazo no es una aprobación.' },
+        { t:'Aclarar', q:'Te pregunta: «¿Entonces sí me los cambian?». ¿Qué le dices?', o:[['«Déjemelos, por favor. Voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta.»','R'],['«Sí, está en garantía. Se los cambiamos.»','C'],['«Seguro los limpió mal.»','T']], e:'Ni el asesor visual ni el optometrista aprueban la garantía, aunque esté vigente. Lo escalas y le comunicas la respuesta.' },
+        { t:'Anotar', q:'¿Cuándo lo registras en Odoo?', o:[['Hoy mismo, y ese mismo día lo escalo a mi superior','R'],['Cuando los lentes nuevos ya estén en tienda','C'],['Solo si vuelve a reclamar','T']], e:'Se registra y se escala el mismo día. Cuando tengas la respuesta, sea sí o no, te comunicas con él.' } ]},
     { av:'👨‍💼', nombre:'Lic. Rivas', dice:'«Ayer hice mi pedido y ya no me gustó la montura. Quiero devolverla.»',
       ficha:['Montura oftálmica con lentes','Pedido hecho hace 26 horas'], linea:[26,12,'horas','Devolución de montura'],
       pasos:[
-        { t:'Analizar', q:'¿Procede la devolución normal?', o:[['No: el plazo es de 12 horas después del pedido y los lentes ya entran a fabricación','R'],['Sí: ayer no cuenta','C'],['No, y ni siquiera hace falta revisar el pedido','T']], e:'Montura oftálmica: 12 horas. Las 24 horas son para gafas de sol.' },
-        { t:'Aclarar', q:'¿Cómo se lo dices?', o:[['«El plazo es de 12 horas porque después sus lentes ya entran a fabricación. Reviso el estado del pedido y le digo qué opciones tiene.»','R'],['«No hay problema, le devuelvo el dinero hoy.»','C'],['«Lo dice la factura, léala.»','T']], e:'Explica el porqué del plazo, no solo la regla.' },
-        { t:'Alternativa', q:'¿Qué haces ahora?', o:[['Consultas con el jefe de tienda qué se puede hacer y le das seguimiento hoy mismo','R'],['Cancelas el pedido por tu cuenta','C'],['Le dices que tú no puedes hacer nada','T']], e:'«Autorizarlo no está en mis manos, pero lo traslado hoy mismo y yo le doy seguimiento.»' } ]},
+        { t:'Analizar', q:'¿Está dentro del plazo de devolución?', o:[['No: el plazo es de 12 horas después del pedido y los lentes ya entran a fabricación','R'],['Sí: ayer no cuenta','C'],['No, y ni siquiera hace falta revisar el pedido','T']], e:'Montura oftálmica: 12 horas. Las 24 horas son para gafas de sol.' },
+        { t:'Aclarar', q:'¿Cómo se lo dices?', o:[['«El plazo es de 12 horas porque después sus lentes ya entran a fabricación. Reviso el estado del pedido, escalo su caso a mi superior y le comunico la respuesta.»','R'],['«No hay problema, le devuelvo el dinero hoy.»','C'],['«Lo dice la factura, léala.»','T']], e:'Explica el porqué del plazo, no solo la regla.' },
+        { t:'Alternativa', q:'¿Qué haces ahora?', o:[['Escalas el caso a tu superior y le das seguimiento hoy mismo','R'],['Cancelas el pedido por tu cuenta','C'],['Le dices que tú no puedes hacer nada','T']], e:'«Autorizarlo no está en mis manos, pero lo escalo hoy mismo a mi superior y yo le doy seguimiento.»' } ]},
     { av:'👩‍🏫', nombre:'Prof. Claudia', dice:'«Llevo 18 días con los lentes, los uso todo el día y me sigue doliendo la cabeza.»',
       ficha:['Lentes monofocales','Entregados hace 18 días','Examen en CV+'], linea:[18,30,'días','Garantía de graduación'],
       pasos:[
         { t:'Atender', q:'¿Cómo respondes?', o:[['«Gracias por venir. Cuénteme desde cuándo le duele y en qué momentos; revisemos cómo le quedan.»','R'],['«Le hacemos lentes nuevos ya mismo.»','C'],['«Dele un mes más y se acostumbra.»','T']], e:'Escucha primero. Y ojo: ya pasó los 15 días de adaptación de un monofocal.' },
         { t:'Analizar', q:'Montura y centraje están bien. ¿Qué sigue?', o:[['Remitirla al optometrista: dolor persistente y plazo cumplido sin mejoría','R'],['Cambiarle la graduación por tu cuenta','C'],['Esperar a que cumpla 30 días','T']], e:'El dolor de cabeza persistente es señal de remisión.' },
-        { t:'Aclarar', q:'Te pregunta si ya perdió la garantía. ¿Qué respondes?', o:[['«No. La garantía de graduación es de 30 días desde la entrega, porque su examen fue en CV+.»','R'],['«No, tiene un año completo.»','C'],['«Sí, eran 15 días.»','T']], e:'15 días es la adaptación; 30 días es la garantía de graduación. Son plazos distintos.' } ]}
+        { t:'Aclarar', q:'Te pregunta si ya perdió la garantía. ¿Qué respondes?', o:[['«Sigue dentro de los 30 días. La revisa el optometrista, escalamos su caso y yo le comunico la respuesta.»','R'],['«No, tranquila: se los cambiamos sin costo.»','C'],['«Sí, eran 15 días.»','T']], e:'15 días es la adaptación; 30 días es la garantía de graduación. Son plazos distintos. Estar en plazo permite evaluar el caso; la aprobación es de tu superior.' } ]}
   ];
   var PERFIL = { R:'El resolutivo', C:'El complaciente', T:'El tozudo' };
 
@@ -9870,11 +9896,11 @@ function cvpBotToggleMic(){
   // Primera respuesta: [frase, ¿sirve?]
   var REDAC = [
     { sit:'Un paciente ve borroso de lejos con el ojo derecho. Se los entregaron hace 10 días.', f:[
-      ['Paciente indica que ve borroso de lejos con el ojo derecho,',1],['desde la entrega, hace 10 días.',1],['Se verifica centraje y altura según el pedido: correctos.',1],['Se remite a optometría y se le llamará con el resultado.',1],
-      ['Verificar RX.',0],['El paciente es muy exigente.',0],['Se le prometió cambio de lentes.',0]], e:'Las cuatro frases dicen qué reporta, desde cuándo, qué verificaste y qué ofreciste. Prometer un cambio sin revisar es del complaciente.' },
+      ['Paciente indica que ve borroso de lejos con el ojo derecho,',1],['desde la entrega, hace 10 días.',1],['Se verifica centraje y altura según el pedido: correctos.',1],['Se remite a optometría, se escala el caso a mi superior y se le comunicará la respuesta.',1],
+      ['Verificar RX.',0],['El paciente es muy exigente.',0],['Se le prometió cambio de lentes.',0]], e:'Las cuatro frases dicen qué reporta, desde cuándo, qué verificaste y qué sigue. Prometer un cambio es del complaciente: esa decisión es de tu superior.' },
     { sit:'Una clienta trae una montura de 8 meses con la varilla izquierda floja.', f:[
-      ['Cliente reporta que la varilla izquierda no cierra bien,',1],['desde hace dos semanas, con uso normal.',1],['Se revisa la pieza frente a la clienta: bisagra floja, sin golpes ni reparaciones previas.',1],['Se le explica el proceso de garantía y se le dará seguimiento.',1],
-      ['GARANTIA DE ARO.',0],['Creo que se le cayó.',0],['Favor resolver urgente.',0]], e:'Quien lee en oficina no vio la pieza: descríbela con hechos, no con suposiciones.' }
+      ['Cliente reporta que la varilla izquierda no cierra bien,',1],['desde hace dos semanas, con uso normal.',1],['Se revisa la pieza frente a la clienta: bisagra floja, sin golpes ni reparaciones previas.',1],['Se recibe la montura, se escala el caso a mi superior y se le comunicará la respuesta.',1],
+      ['GARANTIA DE ARO.',0],['Creo que se le cayó.',0],['Se le aprobó el cambio porque está en garantía.',0],['Favor resolver urgente.',0]], e:'Quien lee en oficina no vio la pieza: descríbela con hechos, no con suposiciones. Y no escribas que se aprobó: eso lo decide tu superior.' }
   ];
 
   var MISIONES = [
@@ -10003,10 +10029,11 @@ function cvpBotToggleMic(){
   }
   function vMos(){
     var M = S.m;
-    if (M.fin) return fin('mos', M.ok, totalPasos(), 'Escuchas, revisas, explicas con la política y siempre ofreces una salida.', 'odoo');
+    if (M.fin) return fin('mos', M.ok, totalPasos(), 'Escuchas, revisas, explicas con la política y escalas el caso sin adelantar un sí.', 'odoo');
     var c = CASOS[M.orden[M.i]], p = c.pasos[M.paso];
     var h = '<div class="asim-card">' + barra(M.i, CASOS.length, 'Cliente ' + (M.i + 1) + ' de ' + CASOS.length);
     h += '<div class="asim-cliente"><div class="av">' + c.av + '</div><div><b>' + esc(c.nombre) + '</b><div class="meta">Mostrador CV+</div><div class="dice">' + esc(c.dice) + '</div></div></div>';
+    h += '<div class="rsim-oro">🔑 <b>Tú recibes y escalas; tu superior decide.</b> Aunque esté en garantía, no adelantes un sí.</div>';
     h += confianza(M.conf) + '<div class="rsim-ficha">' + c.ficha.map(function(f){ return '<span>📋 ' + esc(f) + '</span>'; }).join('') + '</div>';
     if (M.paso > 0 || M.resp !== null) h += lineaTiempo(c.linea);
     h += '<div class="asim-paso">Paso ' + (M.paso + 1) + ' de ' + c.pasos.length + ' · ' + p.t + '</div><p class="asim-preg">' + esc(p.q) + '</p><div class="asim-ops">';
@@ -10018,7 +10045,7 @@ function cvpBotToggleMic(){
     if (M.resp !== null) {
       var k = p.o[M.resp][1], ult = M.paso === c.pasos.length - 1;
       h += '<div class="asim-fb ' + (k === 'R' ? 'bien' : 'mal') + '"><span class="rsim-perfil">' + (k === 'R' ? '✅ ' : '❌ ') + 'Respondiste como ' + PERFIL[k].toLowerCase() + '</span><br>' +
-        (k === 'C' ? 'Suena amable, pero promete o hace algo que no se ha revisado o autorizado. ' : k === 'T' ? 'Cierra la puerta y el cliente se va sintiendo que no nos importa. ' : '') + esc(p.e) + '</div>';
+        (k === 'C' ? 'Suena amable, pero promete o hace algo que solo tu superior puede autorizar. ' : k === 'T' ? 'Cierra la puerta y el cliente se va sintiendo que no nos importa. ' : '') + esc(p.e) + '</div>';
       h += '<button type="button" class="asim-btn" onclick="RSIM.mSig()">' + (ult ? (M.i === CASOS.length - 1 ? 'Ver mi nota de Mostrador →' : 'Siguiente cliente →') : 'Siguiente paso →') + '</button>';
     }
     return h + '</div>';
@@ -10077,7 +10104,7 @@ function cvpBotToggleMic(){
   function vRedac(){
     var O = S.o, x = REDAC[O.r];
     var h = '<div class="asim-card">' + barra(ESCEN.length + O.r, ESCEN.length + REDAC.length, 'Primera respuesta ' + (O.r + 1) + ' de ' + REDAC.length);
-    h += '<h3>✍️ Escribe la primera respuesta</h3><p>' + esc(x.sit) + '</p><p><b>Elige las 4 frases</b> que le sirven a quien recibe el reclamo en oficina: qué reporta, desde cuándo, qué verificaste y qué ofreciste.</p><div class="asim-chips">';
+    h += '<h3>✍️ Escribe la primera respuesta</h3><p>' + esc(x.sit) + '</p><p><b>Elige las 4 frases</b> que le sirven a quien recibe el reclamo en oficina: qué reporta, desde cuándo, qué verificaste y qué sigue.</p><div class="asim-chips">';
     mix(x, x.f.length).forEach(function(i){
       var on = O.sel.indexOf(i) !== -1, cls = O.renv ? (x.f[i][1] ? (on ? ' bien' : ' falto') : on ? ' mal' : '') : on ? ' on' : '';
       h += '<button type="button" class="asim-chip' + cls + '" style="text-align:left;border-radius:14px;min-height:44px" aria-pressed="' + on + '"' + (O.renv ? ' disabled' : '') + ' onclick="RSIM.frase(' + i + ')">' + esc(x.f[i][0]) + '</button>';
@@ -10121,17 +10148,17 @@ function cvpBotToggleMic(){
     if (!V.fecha) return '<div class="rsim-res ojo">Elige la fecha que aparece en el pedido. No la supongas.</div>';
     var f = aFecha(V.fecha), h = hoy();
     if (isNaN(f) || f > h) return '<div class="rsim-res ojo"><b class="t">Revisa la fecha</b>La fecha no puede ser posterior a hoy.</div>';
-    if (V.prod === 'grad' && V.cv === 'no') return '<div class="rsim-res no"><b class="t">No aplica la garantía de graduación</b>Solo cubre exámenes hechos con un optometrista de CV+. Ofrécele un examen visual.</div>';
+    if (V.prod === 'grad' && V.cv === 'no') return '<div class="rsim-res no"><b class="t">Fuera de la garantía de graduación</b>Solo cubre exámenes hechos con un optometrista de CV+. No prometas nada: ofrécele un examen visual y, si reclama, escala el caso a tu superior.</div>';
     var v = vence(f, p), d = Math.round((v - h) / 86400000);
     var ft = v.toLocaleDateString('es-SV', { day:'numeric', month:'long', year:'numeric' });
     var dias = function(n){ return n === 1 ? '1 día' : n + ' días'; };
     if (p.adap) return d >= 0
       ? '<div class="rsim-res ok"><b class="t">En período de adaptación</b>' + (d === 0 ? 'Hoy es el último día' : 'Le quedan ' + dias(d)) + ' (hasta el ' + ft + '). ' + esc(p.nota) + '<br>Si hay dolor de cabeza persistente, visión doble o mareo que no disminuye, remite al optometrista sin esperar el plazo.</div>'
       : '<div class="rsim-res ojo"><b class="t">Se cumplió el período de adaptación</b>Terminó el ' + ft + '. Si no hay mejoría, remite al optometrista' + (V.prod === 'adm' ? ' y verifica la garantía de graduación, que es de 30 días desde la entrega.' : '.') + '</div>';
-    if (d >= 0) return '<div class="rsim-res ok"><b class="t">Dentro del plazo</b>' + (d === 0 ? 'Vence hoy.' : 'Vence el ' + ft + ': faltan ' + dias(d) + '.') + ' ' + esc(p.nota) + '<br><b>Di:</b> «Está dentro del plazo. Voy a revisar la pieza y, si aplica la garantía, se lo confirmo y le explico el proceso.»</div>';
+    if (d >= 0) return '<div class="rsim-res ok"><b class="t">Dentro del plazo: recibe y escala</b>' + (d === 0 ? 'Vence hoy.' : 'Vence el ' + ft + ': faltan ' + dias(d) + '.') + ' ' + esc(p.nota) + '<br><b>Ojo:</b> estar en plazo no es una aprobación. No le digas que sí.<br><b>Di:</b> «Está dentro del plazo para evaluar su caso. Déjemelos, voy a escalarlo a mi superior y me comunico con usted para darle la respuesta.»</div>';
     var lim = -d <= 7;
     return '<div class="rsim-res ' + (lim ? 'ojo' : 'no') + '"><b class="t">' + (lim ? 'Caso límite: venció hace ' + dias(-d) : 'Garantía vencida') + '</b>Venció el ' + ft + '. ' +
-      (lim ? 'Consulta al jefe de tienda <b>antes</b> de responderle al cliente y no prometas nada todavía.' : '<br><b>Di:</b> «Su garantía venció el ' + ft + ', así que no puedo cubrirlo como garantía. Pero no quiero que se vaya sin una solución: le puedo ofrecer…»<br><b>Ofrece:</b> ajuste y limpieza si la pieza no está en riesgo, reparación o repuesto, o producto nuevo.') + '</div>';
+      (lim ? 'No prometas nada. <br><b>Di:</b> «Déjemelos, voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta.»' : '<br><b>Di:</b> «Según el pedido, su garantía venció el ' + ft + '. Déjemelos: voy a escalar su caso a mi superior y me comunico con usted para darle la respuesta.»<br><b>Ofrece mientras tanto:</b> ajuste y limpieza si la pieza no está en riesgo, reparación o repuesto, o producto nuevo.') + '</div>';
   }
   function vVer(){
     var V = S.v, p = PLAZOS[V.prod];
@@ -10139,7 +10166,7 @@ function cvpBotToggleMic(){
     h += '<label>¿Qué reclama?<select onchange="RSIM.vProd(this.value)">' + Object.keys(PLAZOS).map(function(k){ return '<option value="' + k + '"' + (k === V.prod ? ' selected' : '') + '>' + PLAZOS[k].n + '</option>'; }).join('') + '</select></label>';
     h += '<label>Fecha de ' + p.desde + '<input type="date" max="' + isoHoy() + '" value="' + V.fecha + '" onchange="RSIM.vFecha(this.value)"></label>';
     if (V.prod === 'grad') h += '<label>¿El examen se hizo en CV+?<select onchange="RSIM.vCv(this.value)"><option value="si"' + (V.cv === 'si' ? ' selected' : '') + '>Sí</option><option value="no"' + (V.cv === 'no' ? ' selected' : '') + '>No, trajo receta externa</option></select></label>';
-    h += '</div><div id="rsim-vres" aria-live="polite">' + resVer() + '</div><p style="margin-top:12px;color:#6b6e6a;font-size:12px">Guía de práctica según el memorándum del 15 de marzo de 2023. Estar en plazo no basta: hay que revisar si es defecto de fábrica. La resolución final sigue el trámite en Reclamos.</p></div>';
+    h += '</div><div id="rsim-vres" aria-live="polite">' + resVer() + '</div><p style="margin-top:12px;color:#6b6e6a;font-size:12px">Guía de práctica según el memorándum del 15 de marzo de 2023. Estar en plazo no basta: hay que revisar si es defecto de fábrica. La aprobación es de tu superior, nunca de quien atiende.</p></div>';
     return h;
   }
 
