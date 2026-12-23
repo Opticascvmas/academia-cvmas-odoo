@@ -4067,6 +4067,7 @@ window.hydrateUserData = async function() {
     const progressDoc = await window.loadUserData("progress");
     PROGRESS = (progressDoc && progressDoc.progress) ? progressDoc.progress : {};
     window.SUMAS_AV = (progressDoc && progressDoc.sumas) ? progressDoc.sumas : {};
+    window.CVP_TIEMPO_PREV = (progressDoc && progressDoc.tiempo) || {};   // tiempo por módulo ya guardado
     // Avance de SUMÁS que quedó en este dispositivo sin llegar a Firebase (solo de esta misma cuenta)
     var sumasRecuperado = false;
     try { if (window.cvpRecuperarSumasLocal) sumasRecuperado = window.cvpRecuperarSumasLocal(); } catch(e) { console.error(e); }
@@ -6638,6 +6639,8 @@ window.cerrarSesion = async function(opciones) {
   try { if (window.__cvpGuardandoQuiz) await Promise.race([window.__cvpGuardandoQuiz, new Promise(function(r){ setTimeout(r, 15000); })]); } catch(e) {}
   // Guardar el avance de SUMÁS pendiente antes de salir
   try { if (window.cvpGuardarSumasAhora) await window.cvpGuardarSumasAhora(); } catch(e) {}
+  // Enviar los últimos minutos del tiempo por módulo (máximo 5 s)
+  try { if (window.cvpTiempoEnviar) await Promise.race([window.cvpTiempoEnviar(), new Promise(function(r){ setTimeout(r, 5000); })]); } catch(e) {}
   try {
     // Borrar datos locales de esta cuenta
     localStorage.removeItem("cvplus_user");
@@ -8625,6 +8628,8 @@ function cvpBotToggleMic(){
   document.getElementById('cv-inactivo-sigo').addEventListener('click', function(){ actividad(); });
   document.getElementById('cv-inactivo-salir').addEventListener('click', function(){ salir(); });
 
+  // Lo usa el registro de tiempo por módulo: hora del último toque (0 = sin sesión)
+  window.cvpUltimaActividad = function(){ return activa && !cerrando ? ultima : 0; };
   setInterval(revisar, 1000);
   // Al volver de la pantalla bloqueada o de otra app, se revisa de inmediato (el tiempo dormido sí cuenta)
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) revisar(); });
@@ -10597,6 +10602,114 @@ function cvpBotToggleMic(){
     }
     return r;
   };
+})();
+</script>
+<!-- ═══ TIEMPO POR MÓDULO ═══
+     Registra cuánto tiempo ACTIVO pasa cada persona en cada módulo y en qué parte:
+     c = leyendo el contenido · q = haciendo el quiz · s = simulador o herramienta.
+     Se guarda en progress/{uid}.tiempo:
+       mods:  { a32: { c, q, s (segundos), v (visitas), u (última vez) } }   a = asesores · o = optometristas
+       dias:  { "2026-12-22": { a32: segundos } }                            para el filtro de fechas del panel
+       ult:   { m, t }                                                       último módulo donde estuvo
+       desde: primera fecha con registro
+     Lo muestra js/admin.js (pestañas «Tiempo» y «Usuarios»).
+     Usa increment(): si la persona entra en dos equipos, los tiempos se suman. -->
+<script>
+(function(){
+  // ✏️ Ajustes
+  var PAUSA_MIN   = 3;     // minutos sin tocar la pantalla para dejar de contar (el tiempo dormido no cuenta)
+  var ENVIO_MIN   = 5;     // cada cuántos minutos se envía a Firebase (menos = más gasto del límite diario)
+  var DIAS_MAX    = 120;   // días de detalle diario que se conservan por persona
+  var VISITA_SEG  = 10;    // segundos mínimos para que cuente como visita
+  var CLAVE = 'cvplus_tiempo_pend';
+
+  function uid(){ try { return (window.auth && window.auth.currentUser && window.auth.currentUser.uid) || null; } catch(e) { return null; } }
+  function hoy(){ return new Date().toLocaleDateString('en-CA', { timeZone:'America/El_Salvador' }); }
+  function leer(){ try { return JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch(e) { return {}; } }
+  function escribir(x){ try { if (Object.keys(x).length) localStorage.setItem(CLAVE, JSON.stringify(x)); else localStorage.removeItem(CLAVE); } catch(e) {} }
+
+  // Lo que falta enviar de cada persona. Se respalda en el dispositivo a nombre de su cuenta:
+  // si se va el internet o cierran la página, se envía la próxima vez que esa persona entre.
+  var pend = leer();
+  function mio(){ var u = uid(); if (!u) return null; return pend[u] || (pend[u] = { mods:{}, dias:{} }); }
+
+  // ¿Dónde está la persona ahora? → { k: clave, p: 'c' | 'q' | 's' }
+  function lugar(){
+    var adm = document.getElementById('admin-panel');
+    if (adm && adm.style.display === 'block') return null;               // el panel de administrador no cuenta
+    var v = STATE.currentView, id = STATE.currentModule;
+    if ((v === 'module' || v === 'quiz') && id != null)
+      return { k:(window.CVP_IS_OPTOMETRA ? 'o' : 'a') + id, p: document.querySelector('[id^="modal-"].abierto') ? 's' : (v === 'quiz' ? 'q' : 'c') };
+    return { k: v === 'glossary' ? 'glosario' : 'inicio', p:'c' };
+  }
+
+  var antes = Date.now(), actual = null, seguidos = 0;
+  function contar(){
+    var ahora = Date.now(), ms = Math.min(ahora - antes, 15000); antes = ahora;
+    var ultima = window.cvpUltimaActividad ? window.cvpUltimaActividad() : 0;
+    if (document.hidden || !ultima || ahora - ultima > PAUSA_MIN * 60000) return;
+    var l = lugar(), m = mio(); if (!l || !m) return;
+    var seg = ms / 1000, d = hoy();
+    var x = m.mods[l.k] || (m.mods[l.k] = { c:0, q:0, s:0, v:0 });
+    x[l.p] += seg; x.u = new Date().toISOString();
+    var dd = m.dias[d] || (m.dias[d] = {}); dd[l.k] = (dd[l.k] || 0) + seg;
+    if (l.k !== actual) { actual = l.k; seguidos = 0; }
+    var previo = seguidos; seguidos += seg;
+    if (previo < VISITA_SEG && seguidos >= VISITA_SEG) x.v++;
+    if (/^[ao]\d/.test(l.k)) m.ult = { m:l.k, t:x.u };
+    escribir(pend);
+  }
+
+  var enviando = null;
+  function enviar(){
+    if (enviando) return enviando;
+    var u = uid(), m = u && pend[u];
+    if (!m || !window.firebaseReady || !window.saveUserData || !Object.keys(m.mods).length) return Promise.resolve(false);
+    enviando = (async function(){
+      var lote = JSON.parse(JSON.stringify(m)), limpio = [];
+      try {
+        var f = await import('https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js');
+        var t = { mods:{}, dias:{} };
+        Object.keys(lote.mods).forEach(function(k){
+          var x = lote.mods[k], o = {};
+          ['c','q','s','v'].forEach(function(p){ x[p] = Math.round(x[p] || 0); if (x[p]) o[p] = f.increment(x[p]); });
+          if (Object.keys(o).length) { if (x.u) o.u = x.u; t.mods[k] = o; }
+        });
+        Object.keys(lote.dias).forEach(function(d){ Object.keys(lote.dias[d]).forEach(function(k){
+          var n = lote.dias[d][k] = Math.round(lote.dias[d][k]); if (n) { t.dias[d] = t.dias[d] || {}; t.dias[d][k] = f.increment(n); } }); });
+        if (!Object.keys(t.mods).length) return false;
+        if (lote.ult) t.ult = lote.ult;
+        // Primera vez: fecha de inicio. Y se borra el detalle diario más viejo que DIAS_MAX.
+        var prev = window.CVP_TIEMPO_PREV;
+        if (prev) {
+          if (!prev.desde) t.desde = Object.keys(lote.dias).sort()[0];
+          var lim = new Date(Date.now() - DIAS_MAX * 86400000).toISOString().slice(0, 10);
+          Object.keys(prev.dias || {}).forEach(function(d){ if (d < lim && !t.dias[d]) { t.dias[d] = f.deleteField(); limpio.push(d); } });
+        }
+        if (uid() !== u) return false;
+        await window.saveUserData('progress', { tiempo: t });
+        // Se descuenta solo lo enviado: lo que se contó mientras tanto queda para el próximo envío
+        Object.keys(lote.mods).forEach(function(k){ var a = m.mods[k], b = lote.mods[k]; if (!a) return;
+          ['c','q','s','v'].forEach(function(p){ a[p] = (a[p] || 0) - (b[p] || 0); });
+          if (Math.abs(a.c) + Math.abs(a.q) + Math.abs(a.s) < 1 && !a.v) delete m.mods[k]; });
+        Object.keys(lote.dias).forEach(function(d){ Object.keys(lote.dias[d]).forEach(function(k){ m.dias[d][k] -= lote.dias[d][k]; if (Math.abs(m.dias[d][k]) < 1) delete m.dias[d][k]; });
+          if (!Object.keys(m.dias[d]).length) delete m.dias[d]; });
+        if (!Object.keys(m.mods).length) delete pend[u];
+        if (prev) { if (!prev.desde) prev.desde = t.desde; limpio.forEach(function(d){ delete prev.dias[d]; }); }
+        escribir(pend);
+        return true;
+      } catch(e) { console.warn('El tiempo por módulo se enviará después:', e && (e.code || e.message)); return false; }
+    })();
+    enviando.then(function(){ enviando = null; });
+    return enviando;
+  }
+  // La usa cerrarSesion() para no perder los últimos minutos
+  window.cvpTiempoEnviar = function(){ contar(); return enviar(); };
+
+  setInterval(contar, 5000);
+  setInterval(enviar, ENVIO_MIN * 60000);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) { antes = Math.max(antes, Date.now() - 5000); enviar(); } else antes = Date.now(); });
+  window.addEventListener('pagehide', function(){ enviar(); });
 })();
 </script>
 </body>
