@@ -920,6 +920,7 @@ const CVX_ICO = {
   seguimiento: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/>',
   ingresos: '<circle cx="10" cy="8" r="4"/><path d="M3 21c1-4 3.8-6 7-6 1.6 0 3 .5 4.2 1.3"/><path d="M19 15v6M16 18h6"/>',
   matriz:   '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M15 3v18M3 15h18"/>',
+  tiempo:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   alerta:   '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
   reporte:  '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>',
 };
@@ -969,6 +970,7 @@ function renderShell(d) {
       ${tab('seguimiento', 'Seguimiento', d.followups.length ? `<span class="cvp-badge">${d.followups.filter(f => !f.contactado).length}</span>` : '')}
       ${tab('modulos', 'Módulos')}
       ${tab('matriz', 'Notas por módulo')}
+      ${tab('tiempo', 'Tiempo')}
       ${tab('ranking', 'Ranking')}
       ${tab('ingresos', 'Nuevos ingresos')}
     </nav>
@@ -979,6 +981,7 @@ function renderShell(d) {
       <section class="cvp-panel" data-panel="seguimiento">${renderSeguimiento(d)}</section>
       <section class="cvp-panel" data-panel="modulos">${renderModules(d)}</section>
       <section class="cvp-panel" data-panel="matriz">${renderMatriz(d)}</section>
+      <section class="cvp-panel" data-panel="tiempo">${renderTiempo(d)}</section>
       <section class="cvp-panel" data-panel="ranking">${renderLeaderboard(d)}</section>
       <section class="cvp-panel" data-panel="ingresos">${renderCohortes(d)}</section>
     </main>
@@ -1587,6 +1590,132 @@ window.cvxMatrizFiltrar = function (campo, valor) {
 
 
 
+/* ---------- TIEMPO POR MÓDULO ----------
+   Datos en progress/{uid}.tiempo (los registra index.html, bloque «TIEMPO POR MÓDULO»):
+     mods: { a32: { c: contenido, q: quiz, s: simulador (segundos), v: visitas, u: última vez } }
+     dias: { "2026-12-22": { a32: segundos } } · ult: { m, t } · desde: "2026-12-22"
+   a = academia de asesores · o = academia de optometristas.
+   No gasta lecturas nuevas de Firebase: el panel ya descarga progress. */
+const CVX_T_EXTRA = { a27: "Calculadora de Espesores", o10: "Calculadora de Espesores", inicio: "Página de inicio", glosario: "Glosario" };
+const CVX_T = { q: '', mod: '', sucs: [], orden: 'tiempo' };
+function cvxTNombre(k) {
+  const n = String(k).slice(1);
+  return CVX_T_EXTRA[k] || (k[0] === 'o' ? MODULE_NAMES_OPTO : MODULE_NAMES)[n] || ("Módulo " + n);
+}
+function cvxTTexto(seg) {
+  const m = Math.round((seg || 0) / 60);
+  if (!seg) return '—';
+  return m < 1 ? '< 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '');
+}
+// Tiempo de una persona, respetando el periodo elegido en el calendario del panel
+function cvxTiempoDe(uid) {
+  const t = ((CVP.progreso || {})[uid] || {}).tiempo;
+  if (!t) return null;
+  const porMod = {};
+  const dias = CVP.range && CVP.range.days;
+  if (dias) {
+    dias.forEach(d => Object.entries((t.dias || {})[d] || {}).forEach(([k, s]) => { (porMod[k] = porMod[k] || { k, tot: 0 }).tot += s; }));
+  } else {
+    Object.entries(t.mods || {}).forEach(([k, x]) => { porMod[k] = { k, tot: (x.c || 0) + (x.q || 0) + (x.s || 0), c: x.c || 0, q: x.q || 0, s: x.s || 0, v: x.v || 0, u: x.u || null }; });
+  }
+  const todos = Object.values(porMod).filter(x => x.tot > 0).sort((a, b) => b.tot - a.tot);
+  const mods = todos.filter(x => /^[ao]\d/.test(x.k));
+  return { mods, otros: todos.filter(x => !/^[ao]\d/.test(x.k)), total: todos.reduce((a, x) => a + x.tot, 0), enMods: mods.reduce((a, x) => a + x.tot, 0), ult: t.ult || null, desde: t.desde || null };
+}
+function cvxTDetalle(t) {
+  if (!t || !t.total) return `<p class="cvp-muted">Sin tiempo registrado${CVP.range ? ' en el periodo elegido' : ' todavía. Se empieza a medir la próxima vez que entre a la academia'}.</p>`;
+  const max = Math.max(...t.mods.concat(t.otros).map(x => x.tot));
+  return `<div class="cvx-t-lista">${t.mods.concat(t.otros).map(x => `
+      <div class="cvx-t-fila${/^[ao]\d/.test(x.k) ? '' : ' otro'}">
+        <span class="cvx-t-nom">${esc(cvxTNombre(x.k))}${x.u ? `<small>Última vez: ${fechaElSalvador(x.u)}${x.v ? ` · ${x.v} visita${x.v === 1 ? '' : 's'}` : ''}</small>` : ''}</span>
+        <span class="cvx-t-via"><i style="width:${Math.max(2, Math.round(x.tot / max * 100))}%"></i></span>
+        <b>${cvxTTexto(x.tot)}</b>
+        ${x.c != null && /^[ao]\d/.test(x.k) ? `<small class="cvx-t-partes">📖 Contenido ${cvxTTexto(x.c)} · 🎯 Simulador ${cvxTTexto(x.s)} · 🧠 Quiz ${cvxTTexto(x.q)}</small>` : ''}
+      </div>`).join('')}</div>`;
+}
+function cvxTFilas(d) {
+  const q = cvxNorm(CVX_T.q);
+  let filas = d.enriched.filter(u => u.estatus !== 'baja')
+    .filter(u => !CVX_T.sucs.length || CVX_T.sucs.includes(u.branch))
+    .filter(u => !q || cvxNorm(u.name + ' ' + u.email).includes(q))
+    .map(u => { const t = cvxTiempoDe(u.id); return { u, t, val: !t ? 0 : CVX_T.mod ? ((t.mods.find(x => x.k === CVX_T.mod) || {}).tot || 0) : t.enMods }; });
+  const nom = (a, b) => a.u.name.localeCompare(b.u.name, 'es', { sensitivity: 'base' });
+  const ult = f => (f.t && f.t.ult && f.t.ult.t) || '';
+  filas.sort(CVX_T.orden === 'nombre' ? nom : CVX_T.orden === 'reciente' ? (a, b) => ult(b).localeCompare(ult(a)) || nom(a, b) : (a, b) => b.val - a.val || nom(a, b));
+  return filas;
+}
+function cvxTCuerpo(d) {
+  const filas = cvxTFilas(d), con = filas.filter(f => f.val > 0);
+  const suma = con.reduce((a, f) => a + f.val, 0);
+  // Tiempo por módulo, sumando a todas las personas del filtro
+  const g = {};
+  filas.forEach(f => (f.t ? f.t.mods : []).forEach(x => { const y = g[x.k] || (g[x.k] = { k: x.k, tot: 0, n: 0 }); y.tot += x.tot; y.n++; }));
+  const mods = Object.values(g).filter(x => !CVX_T.mod || x.k === CVX_T.mod).sort((a, b) => b.tot - a.tot);
+  const max = mods.length ? mods[0].tot : 1;
+  const top = mods[0];
+  return `
+    <div class="cvx-mx-kpis">
+      <div class="cvx-kpi"><div class="cvx-kpi-label">${CVX_T.mod ? 'Estuvieron en el módulo' : 'Con tiempo registrado'}</div><div class="cvx-kpi-value">${con.length}</div><div class="cvx-kpi-sub">de ${filas.length} colaboradores del filtro</div></div>
+      <div class="cvx-kpi"><div class="cvx-kpi-label">Promedio por persona</div><div class="cvx-kpi-value">${con.length ? cvxTTexto(suma / con.length) : '—'}</div><div class="cvx-kpi-sub">tiempo activo en ${CVX_T.mod ? 'este módulo' : 'módulos'}</div></div>
+      <div class="cvx-kpi"><div class="cvx-kpi-label">${CVX_T.mod ? 'Tiempo total' : 'Módulo con más tiempo'}</div><div class="cvx-kpi-value cvx-t-kpi">${CVX_T.mod ? cvxTTexto(suma) : top ? esc(cvxTNombre(top.k)) : '—'}</div><div class="cvx-kpi-sub">${CVX_T.mod ? 'sumando a todas las personas' : top ? cvxTTexto(top.tot) + ' entre ' + top.n + ' persona' + (top.n === 1 ? '' : 's') : 'aún sin datos'}</div></div>
+    </div>
+    <h4 class="cvx-sim-h4">📚 Tiempo por módulo</h4>
+    ${mods.length ? `<div class="cvx-t-lista cvx-mx-scroll">${mods.map(x => `<div class="cvx-t-fila"><span class="cvx-t-nom">${esc(cvxTNombre(x.k))}<small>${x.n} persona${x.n === 1 ? '' : 's'} · promedio ${cvxTTexto(x.tot / x.n)}</small></span><span class="cvx-t-via"><i style="width:${Math.max(2, Math.round(x.tot / max * 100))}%"></i></span><b>${cvxTTexto(x.tot)}</b></div>`).join('')}</div>` : '<p class="cvp-empty">Todavía no hay tiempo registrado con estos filtros.</p>'}
+    <h4 class="cvx-sim-h4">👥 Tiempo por colaborador <span>${filas.length}</span></h4>
+    <p class="cvp-muted">Toca un nombre para ver en qué módulos estuvo.</p>
+    <div class="cvx-tablewrap"><table class="cvx-table cvx-t-tabla">
+      <thead><tr><th>Colaborador</th><th>Último módulo donde estuvo</th><th>${CVX_T.mod ? 'Módulo elegido' : 'Donde más tiempo pasó'}</th><th class="num">${CVX_T.mod ? 'Tiempo en el módulo' : 'Tiempo en módulos'}</th></tr></thead>
+      <tbody>${filas.map(f => {
+        const m1 = f.t && f.t.mods[0], mu = f.t && f.t.ult;
+        return `<tr class="cvx-t-abre" tabindex="0" onclick="cvxTAbrir('${f.u.id}', this)" onkeydown="if(event.key==='Enter'){cvxTAbrir('${f.u.id}', this)}">
+          <td><b>${esc(f.u.name)}</b>${cvxEstatusChip(f.u)}<small class="cvx-zchip">${esc(f.u.branch)} · ${esc(f.u.zona)}</small></td>
+          <td>${mu ? esc(cvxTNombre(mu.m)) + `<small class="cvx-zchip">${fechaElSalvador(mu.t)}</small>` : '<span class="cvp-muted">—</span>'}</td>
+          <td>${CVX_T.mod ? esc(cvxTNombre(CVX_T.mod)) : m1 ? esc(cvxTNombre(m1.k)) + `<small class="cvx-zchip">${cvxTTexto(m1.tot)}</small>` : '<span class="cvp-muted">—</span>'}</td>
+          <td class="num"><b>${cvxTTexto(f.val)}</b></td></tr>`;
+      }).join('') || '<tr><td colspan="4" class="cvp-empty">No hay colaboradores con ese filtro.</td></tr>'}</tbody></table></div>`;
+}
+function renderTiempo(d) {
+  const pre = CVP.view === 'optometras' ? 'o' : 'a';
+  const mods = cvxMatrizModulos().map(m => pre + m.key);
+  Object.keys(CVX_T_EXTRA).filter(k => k[0] === pre && /^[ao]\d/.test(k)).forEach(k => mods.push(k));
+  if (CVX_T.mod && !mods.includes(CVX_T.mod)) CVX_T.mod = '';
+  const sucursales = [...new Set(d.enriched.map(u => u.branch))].sort((a, b) => a.localeCompare(b, 'es'));
+  CVX_SEL.cvxTSuc = { get: () => CVX_T.sucs, set: l => { CVX_T.sucs = l; cvxTRefrescar(); } };
+  const desde = Object.values(CVP.progreso || {}).map(p => p && p.tiempo && p.tiempo.desde).filter(Boolean).sort()[0];
+  const op = (v, t) => `<option value="${v}"${CVX_T.orden === v ? ' selected' : ''}>${t}</option>`;
+  return `
+    <div class="cvp-card">
+      <div class="cvx-card-head"><h3>${cvxIco('tiempo')} Tiempo por módulo</h3><span class="cvp-muted">${CVP.range ? 'Solo los días elegidos en el calendario.' : desde ? 'Registro desde el ' + esc(desde.split('-').reverse().join('/')) + '.' : 'El registro empieza cuando los usuarios entren a la nueva versión.'} Cuenta solo tiempo activo: se pausa tras 3 minutos sin tocar la pantalla.</span></div>
+      <div class="cvp-filters cvx-mx-filtros">
+        <input placeholder="🔍 Buscar colaborador…" value="${esc(CVX_T.q)}" oninput="cvxTFiltrar('q', this.value)">
+        <select onchange="cvxTFiltrar('mod', this.value)"><option value="">Módulo: todos</option>${mods.map(k => `<option value="${k}"${CVX_T.mod === k ? ' selected' : ''}>${esc(cvxTNombre(k))}</option>`).join('')}</select>
+        ${cvxSelHTML('cvxTSuc', CVX_T.sucs, sucursales)}
+        <select onchange="cvxTFiltrar('orden', this.value)">${op('tiempo', 'Ordenar: Más tiempo')}${op('reciente', 'Ordenar: Más reciente')}${op('nombre', 'Ordenar: Nombre (A-Z)')}</select>
+      </div>
+      <div id="cvxTCuerpo">${cvxTCuerpo(d)}</div>
+    </div>`;
+}
+function cvxTRefrescar() { const c = document.getElementById('cvxTCuerpo'); if (c && CVP._last) c.innerHTML = cvxTCuerpo(CVP._last); }
+window.cvxTFiltrar = function (campo, v) { CVX_T[campo] = v; cvxTRefrescar(); };
+window.cvxTAbrir = function (uid, tr) {
+  const sig = tr.nextElementSibling;
+  if (sig && sig.classList.contains('cvx-t-det')) { sig.remove(); return; }
+  const f = document.createElement('tr'); f.className = 'cvx-t-det';
+  f.innerHTML = `<td colspan="4">${cvxTDetalle(cvxTiempoDe(uid))}</td>`;
+  tr.after(f);
+};
+// Al fusionar dos cuentas, los tiempos se SUMAN
+function cvxUnirTiempo(a, b) {
+  a = a || {}; b = b || {};
+  const suma = (x, y) => { const r = Object.assign({}, x); Object.keys(y || {}).forEach(k => {
+    r[k] = typeof y[k] === 'number' ? (Number(r[k]) || 0) + y[k] : (y[k] && typeof y[k] === 'object') ? suma(r[k] || {}, y[k]) : (!r[k] || y[k] > r[k] ? y[k] : r[k]); }); return r; };
+  const r = { mods: suma(a.mods || {}, b.mods || {}), dias: suma(a.dias || {}, b.dias || {}) };
+  const u = [a.ult, b.ult].filter(Boolean).sort((x, y) => String(y.t).localeCompare(String(x.t)))[0]; if (u) r.ult = u;
+  const d = [a.desde, b.desde].filter(Boolean).sort()[0]; if (d) r.desde = d;
+  return r;
+}
+
+
 /* ---------- SEGUIMIENTO ---------- */
 function renderSeguimiento(d) {
   if (!d.followups.length)
@@ -1886,13 +2015,15 @@ function renderUserCard(u) {
                 ? Math.floor(u.lastSessionDuration / 60) + 'h ' + (u.lastSessionDuration % 60) + 'min'
                 : u.lastSessionDuration + ' min'}</b></span>`
           : `<span class="cvp-muted">⏱️ Sin dato de duración aún</span>`}
+        ${(t => t && t.ult ? `<span>📍 Último módulo: <b>${esc(cvxTNombre(t.ult.m))}</b></span>` : '')(cvxTiempoDe(u.id))}
       </div>
 
-      <div class="cvp-expand-hint"><span class="cvp-chevron">▾</span> Ver detalle de quizzes</div>
+      <div class="cvp-expand-hint"><span class="cvp-chevron">▾</span> Ver detalle de quizzes y tiempo</div>
     </div>
 
     <div class="cvp-user-detail" style="display:none">
       <p class="cvp-muted">Último login: ${fechaElSalvador(u.lastLogin)}</p>
+      <div class="cvp-history cvx-t-card"><b>⏱️ Tiempo por módulo</b>${cvxTDetalle(cvxTiempoDe(u.id))}</div>
       <div class="cvp-history"><b>Historial de quizzes</b>${history}</div>
 
       ${currentCanEdit() ? `
@@ -2287,6 +2418,7 @@ window.cvxFusionarCuentas = function () {
         updatedAt: new Date().toISOString()
       };
       const avance = { progress: cvxUnirAvance(pO.progress || {}, pD.progress || {}), sumas: cvxUnirAvance(pO.sumas || {}, pD.sumas || {}) };
+      if (pO.tiempo) avance.tiempo = cvxUnirTiempo(pO.tiempo, pD.tiempo);
       plan = { f, o, d, fus, stats, avance, hist: hs.docs };
       const nombre = k => moduleName(k);
       const filas = Object.keys(fus).sort((a, b) => Number(a) - Number(b)).map(k => {
@@ -3998,6 +4130,18 @@ function injectStyles() {
 .cvx-mx-scroll thead th{position:sticky;top:0;z-index:1}
 .cvx-mx-lista .cvx-table tbody tr:nth-child(even) td{background:#e5f6f9}
 @media(max-width:600px){ .cvx-mx-nom{min-width:130px;max-width:150px} .cvx-mx-mod{min-width:78px;max-width:78px} .cvx-mx-wrap{max-height:65vh} }
+
+/* Tiempo por módulo */
+.cvx-t-lista{display:grid;gap:8px;margin:8px 0}
+.cvx-t-fila{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 88px;gap:4px 12px;align-items:center;font-size:13px}
+.cvx-t-nom{font-weight:600;color:#373a36}.cvx-t-nom small{display:block;font-weight:400;font-size:11.5px;color:#6b6e6a}
+.cvx-t-via{height:10px;background:#eef1f2;border-radius:99px;overflow:hidden}.cvx-t-via i{display:block;height:100%;background:#00abc8;border-radius:99px}
+.cvx-t-fila.otro .cvx-t-via i{background:#c9cdc8}.cvx-t-fila>b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cvx-t-partes{grid-column:1/-1;font-size:11.5px;color:#6b6e6a}
+.cvx-t-card .cvx-t-fila{grid-template-columns:minmax(0,1fr) 78px}.cvx-t-card .cvx-t-via{grid-column:1/-1;grid-row:2}
+.cvx-t-abre{cursor:pointer}.cvx-t-abre:hover td{background:#e5f6f9}.cvx-t-det>td{background:#f4f7f8}
+.cvx .cvx-kpi-value.cvx-t-kpi{font-size:20px;line-height:1.25}
+@media(max-width:600px){.cvx-t-fila{grid-template-columns:minmax(0,1fr) 78px}.cvx-t-via{grid-column:1/-1;grid-row:2}}
 
 /* Mapa de calor */
 .cvx-heatwrap{overflow-x:auto}
